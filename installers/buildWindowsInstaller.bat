@@ -30,7 +30,7 @@ set runtimeoutputx64=%fileshare%\satscan\build.area\satscan\installers\java\jre_
 set innosetup="C:\Program Files (x86)\Inno Setup 6\iscc.exe"
 set innoiss=%fileshare%\satscan\build.area\satscan\installers\inno-setup\satscan.iss
                          
-set signtool=%fileshare%\imsadmin\ims.codesign\AzureSignTool.exe
+set signtool=%fileshare%\imsadmin\ims.codesign\AzureSignTool-x64.exe
 set timestamp=http://timestamp.digicert.com/
 set du=https://www.satscan.org/
 
