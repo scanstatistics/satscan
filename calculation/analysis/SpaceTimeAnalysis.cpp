@@ -24,7 +24,7 @@ void CSpaceTimeAnalysis::AllocateSimulationObjects(const AbstractDataSetGateway&
         ));
         // If this is a space-time permutation analysis, using hypergeometric, then we now need to associate
         // the probabilities lookup(s) with the time interval object.
-        if (_parameters.getSTPasHypergeometric()) {
+        if (_parameters.isHypergeometric()) {
             for (auto dataset : _data_hub.GetDataSetHandler().getDataSets())
                 _time_intervals->associate(dataset->getHyperProbLkup());
         }
@@ -45,9 +45,9 @@ void CSpaceTimeAnalysis::AllocateTopClustersObjects(const AbstractDataSetGateway
         _time_intervals.reset(GetNewTemporalDataEvaluatorObject(
             _parameters.GetAnalysisType() == PROSPECTIVESPACETIME ? ALIVECLUSTERS : _parameters.GetIncludeClustersType(), SUCCESSIVELY
         ));
-        // If this is a space-time permutation analysis, using hypergeometric, then we now need to calculate
-        // the probabilities lookup(s), then associate with the time interval object.
-        if (_parameters.getSTPasHypergeometric()) {
+        // If this is a space-time permutation analysis, using hypergeometric, then we now need to associate
+        // the probabilities lookup(s) with the time interval object.
+        if (_parameters.isHypergeometric()) {
             for (auto dataset: _data_hub.GetDataSetHandler().getDataSets())
                 _time_intervals->associate(dataset->getHyperProbLkup());
         }

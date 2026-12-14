@@ -181,6 +181,7 @@ SRC         := $(ANALYSIS)/Analysis.cpp \
                $(SATDATA)/MaxWindowLengthIndicator.cpp \
                $(SATDATA)/AdjustmentHandler.cpp \
                $(SATDATA)/DataSet.cpp \
+               $(SATDATA)/HypergeometricProbabilityLookup.cpp \
                $(SATDATA)/DataSetGateway.cpp \
                $(SATDATA)/DataSetHandler.cpp \
                $(SATDATA)/DataSetInterface.cpp \

@@ -217,56 +217,31 @@ bool SpaceTimePermutationDataSetHandler::ReadData() {
                 return false;
         }
         removeDataSetsWithNoData();
-
-        /*
-            The decision whether we're using hypergeometric algorithms versus the Poisson approximation is finalized here.
-            It's not implemented for retrospective spacetime. multiple data sets, or when adjusting for weekly trends at this time.
-            Beyond that, the choice is based on the total number of cases. The hypergeometric lookup table can
-            be memory and execution-time intensive, so we're only using it when the total number of cases is below
-            a somewhat arbitrary threshold. See reasoning in issue https://squishlist.com/ims-ext/satscan/25173/
-        */
-        count_t HYPERGEOMETRIC_CASE_THRESHOLD = 5000;
-        switch (gDataHub.GetParameters().getSTPAlgorithmType()) {
-            case STP_POISSON :
-                const_cast<CParameters&>(gDataHub.GetParameters()).setSTPasHypergeometric(false);
-                break;
-            case STP_HYPERGEOMETRIC:
-                if (GetNumDataSets() > 1 || gDataHub.GetParameters().getAdjustForWeeklyTrends() ||
-                    GetDataSet(0).getTotalCases() > HYPERGEOMETRIC_CASE_THRESHOLD) {
-                    throw resolvable_error(
-                        "Error: The space-time permutation using the hypergeometric algorithm is not supported for:\n"
-                        "- total number of cases exceeding %ld\n- retrospective space-time analysis\n- multiple data sets\n- when adjusting for weekly trends\n"
-                        "Please select derived or the Poisson approximation option instead.\n", HYPERGEOMETRIC_CASE_THRESHOLD
-                    );
-                }
-            case STP_DERIVED:
-            default :
-                if (GetNumDataSets() > 1 || gDataHub.GetParameters().getAdjustForWeeklyTrends() ||
-                    GetDataSet(0).getTotalCases() > HYPERGEOMETRIC_CASE_THRESHOLD) {
-                    const_cast<CParameters&>(gDataHub.GetParameters()).setSTPasHypergeometric(false);
-                    const_cast<CParameters&>(gDataHub.GetParameters()).setSTPAlgorithmType(STP_POISSON);
-                } else
-                    const_cast<CParameters&>(gDataHub.GetParameters()).setSTPasHypergeometric(true);
-                break;
-        };
-        if (gDataHub.GetParameters().getSTPasHypergeometric()) {
-            // Try allocating the case log vector, and hypergeometric probability lookup.
+        auto& params = gDataHub.GetParameters();
+        if (params.isHypergeometric()) {
+            // Allocate the hypergeometric probability lookup.
             gPrint.Printf(
                 "Calculating the hypergeometric probability lookup for the space-time permutation analysis...\n", BasePrint::P_STDOUT
             );
-            std::vector<double> caseLog(GetDataSet(0).getTotalCases() + 1, 0.0);
-            for (size_t t = 1; t < caseLog.size(); ++t)
-                caseLog[t] = log(t);
             gvDataSets[0]->setCaseData_PT();
             std::shared_ptr<AbstractLikelihoodCalculator> llr_calc(new HypergeometricLikelihoodCalculator(gDataHub));
             std::shared_ptr<CTimeIntervals> time_intervals(new HypergeometricTemporalDataEvaluator(
                 gDataHub, *llr_calc,
-                gDataHub.GetParameters().GetAnalysisType() == PROSPECTIVESPACETIME ? ALIVECLUSTERS : gDataHub.GetParameters().GetIncludeClustersType(), SUCCESSIVELY
+                params.GetAnalysisType() == PROSPECTIVESPACETIME ? ALIVECLUSTERS : params.GetIncludeClustersType(), SUCCESSIVELY
             ));
             std::set<count_t> caseWindows;
             time_intervals->getCasesInTimeWindowsCollection(caseWindows, GetDataSet(0).getCaseData_PT());
+            // Budget for the on-demand cache, sized from what the machine has free right now.
+            // Free memory already excludes everything read so far, and the fraction covers both
+            // what the analysis has yet to allocate and whatever else runs alongside a scan that
+            // can last hours. Deliberately not a user parameter: the right figure depends on the
+            // machine rather than on the analysis, and nobody should have to guess at it.
+            size_t budgetMB = static_cast<size_t>(
+                std::max(0.0, AnalysisRunner::getAvailablePhysicalMemory() * HG_CACHE_BUDGET_FRACTION)
+            );
             GetDataSet(0).refHyperProbLkup().calculateHG(
-                gDataHub.GetParameters().GetAreaScanRateType(), caseLog, caseWindows, GetDataSet(0).getTotalCases()
+                params.GetAreaScanRateType(), caseWindows, GetDataSet(0).getTotalCases(), !params.getMemoizedHypergeometric(),
+                params.GetNumParallelProcessesToExecute(), budgetMB
             );
             //GetDataSet(0).refHyperProbLkup().printHG(caseWindows);
         }

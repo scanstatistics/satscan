@@ -4,6 +4,8 @@
 //***************************************************************************
 #if defined(__APPLE__)
 #include <sys/sysctl.h>
+#include <mach/mach.h>
+#include <unistd.h>
 #elif defined(__linux__)
 #include <sys/sysinfo.h>
 #endif
@@ -2424,11 +2426,26 @@ double AnalysisRunner::getAvailablePhysicalMemory() {
     GlobalMemoryStatusEx(&status);
     available_bytes = static_cast<double>(status.ullAvailPhys);
 #elif defined(__APPLE__)
-    int physmem;
-    size_t len = sizeof physmem;
-    static int mib[2] = { CTL_HW, HW_USERMEM };
-    if (sysctl (mib, 2, &physmem, &len, NULL, 0) == 0 && len == sizeof (physmem))
-        available_bytes = static_cast<double>(physmem);
+    // Ask the kernel's own VM statistics.
+    mach_port_t host_port = mach_host_self();
+    vm_statistics64_data_t vm_stat;
+    mach_msg_type_number_t info_count = HOST_VM_INFO64_COUNT;
+    if (host_statistics64(host_port, HOST_VM_INFO64, reinterpret_cast<host_info64_t>(&vm_stat), &info_count) == KERN_SUCCESS) {
+        // Free, reclaimable and purgeable pages: what the kernel can hand over without paging
+        // anything out. This parallels the Free + Buffers estimate the Linux fallback below uses.
+        unsigned long long available_pages = static_cast<unsigned long long>(vm_stat.free_count)
+                                           + static_cast<unsigned long long>(vm_stat.inactive_count)
+                                           + static_cast<unsigned long long>(vm_stat.purgeable_count);
+        available_bytes = static_cast<double>(available_pages) * static_cast<double>(sysconf(_SC_PAGESIZE));
+    }
+    mach_port_deallocate(mach_task_self(), host_port); // mach_host_self() adds a send right per call.
+    if (available_bytes == 0) { // Fall back to total physical memory, via the 64-bit sysctl this time.
+        unsigned long long memsize = 0;
+        size_t len = sizeof(memsize);
+        static int mib[2] = { CTL_HW, HW_MEMSIZE };
+        if (sysctl (mib, 2, &memsize, &len, NULL, 0) == 0 && len == sizeof (memsize))
+            available_bytes = static_cast<double>(memsize);
+    }
 #else
     std::ifstream meminfo("/proc/meminfo"); // 1. Attempt /proc/meminfo for high-accuracy "MemAvailable"
     if (meminfo.is_open()) {

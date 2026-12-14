@@ -754,6 +754,7 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
         updateMaximumTemporalSizeTextCaptions();
         enableOtherOutputGroup();
         enableEmailAlerts();
+        enableSTPModelGroup();
     }
 
     /* Enables controls on the 'Miscellaneous' tab. */
@@ -1024,6 +1025,7 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
         bReturn &= Utils.selectionIs(_prospective_frequency_every, 0);
         bReturn &= Utils.integerIs(_freqXTimesPer, 2);
         bReturn &= Utils.selectionIs(_prospective_frequency_timesper, 0);
+        bReturn &= Utils.selected(_poission_approximation);
 
         return bReturn;
     }
@@ -1332,6 +1334,11 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
             parameters.setProspectiveFrequencyType(_prospective_frequency_timesper.getSelectedIndex() + 2);
             parameters.setProspectiveFrequency(Integer.parseInt(_freqXTimesPer.getText()));
         }
+        parameters.setStpLoglikelihoodType(
+           Utils.selected(_hypergeometric) ? 
+                Parameters.StpLoglikelihoodType.HYPERGEOMETRIC_DISTRIBUTION.ordinal() : 
+                Parameters.StpLoglikelihoodType.POISSON_APPROXIMATION.ordinal()
+        );    
 
         // Power Evaluations tab
         parameters.setPerformPowerEvaluation(Utils.selected(_performPowerEvalautions));
@@ -2373,6 +2380,7 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
         _prospective_frequency_every.select(0);
         _freqXTimesPer.setText("2");
         _prospective_frequency_timesper.select(0);
+        _poission_approximation.setSelected(true);
     }
 
     /**
@@ -2462,6 +2470,17 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
         enableReportedSpatialOptionsGroup(bEnable, enablePopRisk);
     }
 
+    /* Enables/disables the space-time permutation log-likelihood (Poisson approximation / hypergeometric) selection. */
+    public void enableSTPModelGroup() {
+        _STPModelGroup.setEnabled(
+            _settings_window.getModelControlType()== Parameters.ProbabilityModelType.SPACETIMEPERMUTATION &&
+            _settings_window.getAnalysisControlType() == Parameters.AnalysisType.PROSPECTIVESPACETIME
+        );
+        _poission_approximation.setEnabled(_STPModelGroup.isEnabled());
+        _hypergeometric.setEnabled(_STPModelGroup.isEnabled());
+        _stp_model_helptext.setEnabled(_STPModelGroup.isEnabled());
+    }    
+    
     /**
      * enables or disables the window shape options group control
      */
@@ -2900,6 +2919,8 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
         }
         correctEveryXControls();
         correctXTimesPerControls();
+        _poission_approximation.setSelected(parameters.getStpLoglikelihoodType() == Parameters.StpLoglikelihoodType.POISSON_APPROXIMATION);
+        _hypergeometric.setSelected(parameters.getStpLoglikelihoodType() == Parameters.StpLoglikelihoodType.HYPERGEOMETRIC_DISTRIBUTION);        
 
         // Spatial Clusters tab
         _mostLikelyClustersHierarchically.setSelected(parameters.getReportHierarchicalClusters());
@@ -3170,6 +3191,7 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
      */
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
+        java.awt.GridBagConstraints gridBagConstraints;
 
         _multipleSetButtonGroup = new javax.swing.ButtonGroup();
         _studyPeriodCheckButtonGroup = new javax.swing.ButtonGroup();
@@ -3186,6 +3208,7 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
         _temporalGraphButtonGroup = new javax.swing.ButtonGroup();
         popupMenu1 = new java.awt.PopupMenu();
         _frequencyButtonGroup = new javax.swing.ButtonGroup();
+        _buttonGroupSTP = new javax.swing.ButtonGroup();
         jTabbedPane1 = new javax.swing.JTabbedPane();
         _multipleDataSetsTab = new javax.swing.JPanel();
         _additionalDataSetsGroup = new javax.swing.JPanel();
@@ -3414,6 +3437,10 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
         _freqXTimesPerLbl = new javax.swing.JLabel();
         _prospective_frequency_timesper = new java.awt.Choice();
         _timer_per_range = new javax.swing.JLabel();
+        _STPModelGroup = new javax.swing.JPanel();
+        _poission_approximation = new javax.swing.JRadioButton();
+        _hypergeometric = new javax.swing.JRadioButton();
+        _stp_model_helptext = new javax.swing.JLabel();
         _cluster_restrictions_tab = new javax.swing.JPanel();
         _limit_clusters_risk_group = new javax.swing.JPanel();
         _limit_low_clusters = new javax.swing.JCheckBox();
@@ -6714,15 +6741,51 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
             _freqXTimesPer.getAccessibleContext().setAccessibleDescription("number of times per period");
             _prospective_frequency_timesper.getAccessibleContext().setAccessibleDescription("times per selected period");
 
+            _STPModelGroup.setBorder(javax.swing.BorderFactory.createTitledBorder("Space-Time Permutation"));
+            _STPModelGroup.setLayout(new java.awt.GridBagLayout());
+
+            _buttonGroupSTP.add(_poission_approximation);
+            _poission_approximation.setSelected(true);
+            _poission_approximation.setText("Poisson Approximation");
+            gridBagConstraints = new java.awt.GridBagConstraints();
+            gridBagConstraints.gridx = 0;
+            gridBagConstraints.gridy = 0;
+            gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+            gridBagConstraints.insets = new java.awt.Insets(3, 10, 0, 0);
+            _STPModelGroup.add(_poission_approximation, gridBagConstraints);
+
+            _buttonGroupSTP.add(_hypergeometric);
+            _hypergeometric.setText("Hypergeometric");
+            gridBagConstraints = new java.awt.GridBagConstraints();
+            gridBagConstraints.gridx = 0;
+            gridBagConstraints.gridy = 1;
+            gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+            gridBagConstraints.insets = new java.awt.Insets(4, 10, 0, 0);
+            _STPModelGroup.add(_hypergeometric, gridBagConstraints);
+
+            _stp_model_helptext.setText("<html><p>Hypergeometric evaluation is <b>exact</b> but <b>substantially slower</b> and requires <b>more memory</b> on large data sets.</p></html>\n");
+            gridBagConstraints = new java.awt.GridBagConstraints();
+            gridBagConstraints.gridx = 0;
+            gridBagConstraints.gridy = 2;
+            gridBagConstraints.gridwidth = 2;
+            gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+            gridBagConstraints.ipadx = 395;
+            gridBagConstraints.ipady = 1;
+            gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+            gridBagConstraints.weightx = 1.0;
+            gridBagConstraints.insets = new java.awt.Insets(5, 30, 7, 10);
+            _STPModelGroup.add(_stp_model_helptext, gridBagConstraints);
+
             javax.swing.GroupLayout _miscellaneous_analysis_tabLayout = new javax.swing.GroupLayout(_miscellaneous_analysis_tab);
             _miscellaneous_analysis_tab.setLayout(_miscellaneous_analysis_tabLayout);
             _miscellaneous_analysis_tabLayout.setHorizontalGroup(
                 _miscellaneous_analysis_tabLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, _miscellaneous_analysis_tabLayout.createSequentialGroup()
+                .addGroup(_miscellaneous_analysis_tabLayout.createSequentialGroup()
                     .addContainerGap()
-                    .addGroup(_miscellaneous_analysis_tabLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                        .addComponent(_prospective_frequency_group, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(_oliveiras_f_group, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(_miscellaneous_analysis_tabLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(_prospective_frequency_group, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(_oliveiras_f_group, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(_STPModelGroup, javax.swing.GroupLayout.DEFAULT_SIZE, 697, Short.MAX_VALUE))
                     .addContainerGap())
             );
             _miscellaneous_analysis_tabLayout.setVerticalGroup(
@@ -6732,7 +6795,9 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
                     .addComponent(_oliveiras_f_group, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                     .addComponent(_prospective_frequency_group, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addContainerGap(241, Short.MAX_VALUE))
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(_STPModelGroup, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addContainerGap(134, Short.MAX_VALUE))
             );
 
             jTabbedPane1.addTab("Miscellaneous", null, _miscellaneous_analysis_tab, "");
@@ -7334,6 +7399,7 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
     }//GEN-LAST:event__prospective_frequency_timesperFocusGained
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel _STPModelGroup;
     private javax.swing.JButton _addDataSetButton;
     private javax.swing.JPanel _additionalDataSetsGroup;
     private javax.swing.JPanel _additionalOutputFiles;
@@ -7352,6 +7418,7 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
     private javax.swing.JRadioButton _atLeastOneRadioButton;
     private javax.swing.JCheckBox _attach_main_results_email;
     private javax.swing.JButton _browse_network_filename;
+    private javax.swing.ButtonGroup _buttonGroupSTP;
     protected javax.swing.JCheckBox _calculate_oliveiras_f;
     private javax.swing.JButton _caseFileBrowseButton;
     private javax.swing.JLabel _caseFileLabel;
@@ -7429,6 +7496,7 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
     private javax.swing.JPanel _graphOutputGroup;
     private javax.swing.JLabel _hierarchicalLabel;
     private java.awt.Choice _hierarchicalSecondaryClusters;
+    private javax.swing.JRadioButton _hypergeometric;
     private javax.swing.JCheckBox _inclPureTempClustCheckBox;
     private javax.swing.JCheckBox _includeClusterLocationsInKML;
     private javax.swing.JCheckBox _includePureSpacClustCheckBox;
@@ -7523,6 +7591,7 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
     private javax.swing.JCheckBox _performIsotonicScanCheckBox;
     private javax.swing.JCheckBox _performPowerEvalautions;
     private javax.swing.JCheckBox _perform_iterative_scan;
+    private javax.swing.JRadioButton _poission_approximation;
     private javax.swing.JButton _populationFileBrowseButton;
     private javax.swing.JLabel _populationFileLabel;
     private javax.swing.JTextField _populationFileTextField;
@@ -7592,6 +7661,7 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
     private javax.swing.JTextField _startRangeStartYearTextField;
     private javax.swing.JLabel _startRangeToLabel;
     private javax.swing.JLabel _startWindowRangeLabel;
+    private javax.swing.JLabel _stp_model_helptext;
     private javax.swing.JLabel _strictCoordinatesLabel;
     private javax.swing.JRadioButton _strictCoordinatesRadioButton;
     private javax.swing.JRadioButton _strictStudyPeriodCheckRadioButton;

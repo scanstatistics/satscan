@@ -312,6 +312,21 @@ bool ParametersValidate::ValidateMiscellaneousAnalysisParameters(BasePrint& prin
         }
         bValid &= validFrequencySettings;
     }
+    if (gParameters.GetProbabilityModelType() == SPACETIMEPERMUTATION) {
+        switch (gParameters.getStpLoglikelihoodType()) {
+            case POISSON_APPROXIMATION: break;
+            case HYPERGEOMETRIC_DISTRIBUTION: 
+                if (gParameters.getNumFileSets() > 1 || gParameters.getAdjustForWeeklyTrends()) {
+                    bValid = false;
+                    printDirection.Printf(
+                        "%s:\nThe space-time permutation using the hypergeometric distribution is not supported for:\n"
+                        "- multiple data sets\n- adjusting for weekly trends\n", BasePrint::P_PARAMERROR, MSG_INVALID_PARAM
+                    );
+                }
+                break;
+            default: throw prg_error("Unknown stp log-likelihood type (%d).", __func__, gParameters.getStpLoglikelihoodType());
+        }
+    }
     return bValid;
 }
 

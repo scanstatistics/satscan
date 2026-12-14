@@ -52,6 +52,13 @@ std::string& AnalysisResultsWriter::getTotalRunningTime(time_t start, time_t end
 
 AnalysisResultsWriter::~AnalysisResultsWriter() {
     if (_text_out) fclose(_text_out);
+    /*if (_parameters.isHypergeometric()) { // Debug code only.
+        std::ofstream outfile(_parameters.GetOutputFileName().c_str(), std::ios::app);
+        outfile << std::endl << std::endl;
+        const auto& hypercalc = _dataHub.GetDataSetHandler().GetDataSet(0).getHyperProbLkup();
+        outfile << hypercalc.reportHypergeometricProbabilityCache();
+        outfile.close();
+    }*/
     if (_html_out.is_open()) _html_out.close();
 }
 

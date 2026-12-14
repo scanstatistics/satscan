@@ -774,7 +774,10 @@ void IniParameterSpecification::Build_10_4_x_ParameterList() {
     _parameter_info[PROSPECTIVE_FREQ_TYPE] = ParamInfo(PROSPECTIVE_FREQ_TYPE, "ProspectiveFrequencyType", 5, _miscellaneous_analysis_section);
     _parameter_info[PROSPECTIVE_FREQ] = ParamInfo(PROSPECTIVE_FREQ, "ProspectiveFrequency", 6, _miscellaneous_analysis_section);
 
-    assert(_parameter_info.size() == 182);
+    _parameter_info[STP_LOGLIKELIHOOD_TYPE] = ParamInfo(STP_LOGLIKELIHOOD_TYPE, "STPLoglikelihoodType", 7, _miscellaneous_analysis_section);
+    _parameter_info[MEMOIZED_HYPERGEOMETRIC] = ParamInfo(MEMOIZED_HYPERGEOMETRIC, "MemoizedHypergeometric", 8, _miscellaneous_analysis_section);
+
+    assert(_parameter_info.size() == 184);
 }
 
 /** For sepcified ParameterType, attempts to retrieve ini section and key name if ini file.

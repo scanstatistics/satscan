@@ -870,6 +870,10 @@ jobject& ParametersUtility::copyCParametersToJParameters(JNIEnv& Env, CParameter
   Env.CallVoidMethod(jParameters, mid, Env.NewStringUTF(Parameters.getMultipleLocationsFile().c_str()));
   jni_error::_detectError(Env);
 
+  mid = _getMethodId_Checked(Env, clazz, "setStpLoglikelihoodType", "(I)V");
+  Env.CallVoidMethod(jParameters, mid, (jint)Parameters.getStpLoglikelihoodType());
+  jni_error::_detectError(Env);
+
   return jParameters;
 }
 
@@ -1693,6 +1697,9 @@ CParameters& ParametersUtility::copyJParametersToCParameters(JNIEnv& Env, jobjec
   mid = _getMethodId_Checked(Env, clazz, "getEmailSummaryValue", "()D");
   Parameters.setEmailSummaryValue(Env.CallDoubleMethod(jParameters, mid));
   jni_error::_detectError(Env);
+
+  Parameters.setStpLoglikelihoodType((StpLoglikelihoodType)getEnumTypeOrdinalIndex(Env, jParameters, "getStpLoglikelihoodType", "Lorg/satscan/app/Parameters$StpLoglikelihoodType;"));
+
 
   return Parameters;
 }

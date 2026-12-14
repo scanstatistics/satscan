@@ -298,8 +298,8 @@ class CParameters {
     std::string                         _email_custom_message_body;
     bool                                _create_email_summary_file;
     double                              _email_summary_cutoff;
-    SpaceTimePermutationAlgorithmType   _stp_algorithm_type;
-    bool                                _stp_as_hypergeometric; // perform space-time permutation as hypergeometric
+    bool                                _memoized_hypergeometric;
+    StpLoglikelihoodType                _stp_loglikelihood_type;
 
     boost::posix_time::ptime            _local_timestamp; // approxiate analysis start time
 
@@ -329,10 +329,12 @@ class CParameters {
     bool                                operator==(const CParameters& rhs) const;
     bool                                operator!=(const CParameters& rhs) const;
 
-    SpaceTimePermutationAlgorithmType   getSTPAlgorithmType() const { return _stp_algorithm_type; }
-    void                                setSTPAlgorithmType(SpaceTimePermutationAlgorithmType e);
-    bool                                getSTPasHypergeometric() const { return geProbabilityModelType == SPACETIMEPERMUTATION && _stp_as_hypergeometric; }
-    void                                setSTPasHypergeometric(bool b) { _stp_as_hypergeometric = b; }
+    StpLoglikelihoodType                getStpLoglikelihoodType() const { return _stp_loglikelihood_type; }
+    void                                setStpLoglikelihoodType(StpLoglikelihoodType e);
+    bool                                isHypergeometric() const { return geProbabilityModelType == SPACETIMEPERMUTATION && _stp_loglikelihood_type == HYPERGEOMETRIC_DISTRIBUTION; }
+    bool                                getMemoizedHypergeometric() const { return _memoized_hypergeometric; }
+    void                                setMemoizedHypergeometric(bool b) { _memoized_hypergeometric = b; }
+
     const std::vector<std::string>    & getDataSourceNames() const { return _data_source_names; }
     void                                setDataSourceNames(const std::vector<std::string>& v) { _data_source_names = v; }
 

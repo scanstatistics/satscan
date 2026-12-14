@@ -253,10 +253,10 @@ std::string VisualizationUtils::toHtmlColor(const std::string& colorKML) const {
 double VisualizationUtils::getSliderValue(const CSaTScanData& datahub, const CCluster& cluster, unsigned int iReportedCluster, const SimulationVariables& simVars) {
     const auto& parameters = datahub.GetParameters();
     if (parameters.GetIsProspectiveAnalysis() && !datahub.isDrilldown()) {
-        const double MIN_RECURRANCE_VALUE = 1.0, MAX_RECURRANCE_VALUE = 730000000;
+        const double MIN_RECURRENCE_VALUE = 1.0, MAX_RECURRENCE_VALUE = 730000000;
         if (cluster.reportableRecurrenceInterval(parameters, simVars))
-            return std::round(std::min(cluster.GetRecurrenceInterval(datahub, iReportedCluster, simVars).second, MAX_RECURRANCE_VALUE));
-        return MIN_RECURRANCE_VALUE;
+            return std::round(std::min(cluster.GetRecurrenceInterval(datahub, iReportedCluster, simVars).second, MAX_RECURRENCE_VALUE));
+        return MIN_RECURRENCE_VALUE;
     } 
     const double MIN_PVALUE_VALUE = 0.000001, MAX_PVALUE_VALUE = 1.0;
     if (cluster.reportablePValue(parameters, simVars))

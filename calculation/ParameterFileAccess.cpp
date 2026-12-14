@@ -243,8 +243,10 @@ const char * AbtractParameterFileAccess::GetParameterComment(ParameterType ePara
       case NETWORK_FILE                 : return "locations network filename";
       case NETWORK_PURPOSE              : return "n/a";
       case PROSPECTIVE_FREQ_SELECTION   : return "frequency of prospective analyses selection (0=Same Time Aggregation, 1=Every X type, 2=X times per type)";
-      case PROSPECTIVE_FREQ_TYPE        : return "frequency of prospective analyses type (1=Daily, 2=Weekly, 3=Monthy, 4=Quarterly, 5=Yearly)";
+      case PROSPECTIVE_FREQ_TYPE        : return "frequency of prospective analyses type (1=Daily, 2=Weekly, 3=Monthly, 4=Quarterly, 5=Yearly)";
       case PROSPECTIVE_FREQ             : return "frequency of prospective analyses  (positive integer)";
+      case STP_LOGLIKELIHOOD_TYPE       : return "space-time permutation log-likelihood strategy (POISSON_APPROXIMATION=0, HYPERGEOMETRIC_DISTRIBUTION=1)";
+      case MEMOIZED_HYPERGEOMETRIC      : return "hypergeometric memoized calculations strategy (memoized=y, lookup-table=n)";
       case LINELIST_CASEFILE            : return "n/a";
       case LL_HEADER_CASEFILE           : return "n/a";
       case KML_EVENT_GROUP              : return "n/a";
@@ -456,6 +458,8 @@ std::string & AbtractParameterFileAccess::GetParameterString(ParameterType ePara
       case PROSPECTIVE_FREQ_SELECTION   : return AsString(s, gParameters.getProspectiveFrequencySelection());
       case PROSPECTIVE_FREQ_TYPE        : return AsString(s, gParameters.getProspectiveFrequencyType());
       case PROSPECTIVE_FREQ             : return AsString(s, gParameters.getProspectiveFrequency());
+      case STP_LOGLIKELIHOOD_TYPE       : return AsString(s, gParameters.getStpLoglikelihoodType());
+      case MEMOIZED_HYPERGEOMETRIC      : return AsString(s, gParameters.getMemoizedHypergeometric());
       case LINELIST_CASEFILE            : s = ""; return s;
       case LL_HEADER_CASEFILE           : s = ""; return s;
       case KML_EVENT_GROUP              : s = ""; return s;
@@ -912,8 +916,10 @@ void AbtractParameterFileAccess::SetParameter(ParameterType eParameterType, cons
       case PROSPECTIVE_FREQ_SELECTION   : iValue = ReadEnumeration(ReadInt(sParameter, eParameterType), eParameterType, SAMEAS_TIMEAGG, X_TIMES_PER);
                                           gParameters.setProspectiveFrequencySelection((ProspectiveFrequencySelection)iValue); break;
       case PROSPECTIVE_FREQ_TYPE        : iValue = ReadEnumeration(ReadInt(sParameter, eParameterType), eParameterType, SAME_TIMEAGGREGATION, YEARLY);
-                                          gParameters.setProspectiveFrequencyType((ProspectiveFrequency)iValue);
-                                          break;
+                                          gParameters.setProspectiveFrequencyType((ProspectiveFrequency)iValue); break;
+      case STP_LOGLIKELIHOOD_TYPE       : iValue = ReadEnumeration(ReadInt(sParameter, eParameterType), eParameterType, POISSON_APPROXIMATION, HYPERGEOMETRIC_DISTRIBUTION);
+                                          gParameters.setStpLoglikelihoodType((StpLoglikelihoodType)iValue); break;
+      case MEMOIZED_HYPERGEOMETRIC      : gParameters.setMemoizedHypergeometric(ReadBoolean(sParameter, eParameterType)); break;
       case PROSPECTIVE_FREQ             : gParameters.setProspectiveFrequency(ReadUnsignedInt(sParameter, eParameterType)); break;
       case LINELIST_CASEFILE            : /* no longer used */ break;
       case LL_HEADER_CASEFILE           : /* no longer used */ break;

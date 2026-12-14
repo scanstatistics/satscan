@@ -55,6 +55,7 @@ public class Parameters implements Cloneable {
     public enum DatePrecisionType             { NONE, YEAR, MONTH, DAY, GENERIC };
     public enum ProspectiveFrequencySelection { SAMEAS_TIMEAGG, EVERY_X, X_TIMES_PER };
     public enum ProspectiveFrequency          { SAME_TIMEAGGREGATION, DAILY, WEEKLY, MONTHLY, QUARTERLY, YEARLY };
+    public enum StpLoglikelihoodType          { POISSON_APPROXIMATION, HYPERGEOMETRIC_DISTRIBUTION };  
     public class CreationVersion {
       public int giMajor;
       public int giMinor;
@@ -263,10 +264,10 @@ public class Parameters implements Cloneable {
     private String                          _email_custom_message_body=DEFAULT_EMAIL_MESSAGE;
     private boolean                         _create_email_summary_file=false;
     private double                          _email_summary_cutoff=0.05;
-    
     private String                          _multiple_locations_file="";
     private String                          _linelist_individuals_cache_name="";
     private double                          _linelist_csv_cutoff=1;
+    private StpLoglikelihoodType            _stp_loglikelihood_type=StpLoglikelihoodType.POISSON_APPROXIMATION;    
     
     public static final int                 MAXIMUM_ITERATIVE_ANALYSES=32000; /** maximum number of permitted iterative scans */
     public static final int                 MAXIMUM_ELLIPSOIDS=10; /** maximum number of permitted ellipsoids */
@@ -469,9 +470,15 @@ public class Parameters implements Cloneable {
         if (!_email_custom_message_body.equals(rhs._email_custom_message_body)) return false;
         if (!_linelist_individuals_cache_name.equals(rhs._linelist_individuals_cache_name)) return false;
         if (_linelist_csv_cutoff != rhs._linelist_csv_cutoff) return false;
+        if (_stp_loglikelihood_type != rhs._stp_loglikelihood_type) return false;
         return _multiple_locations_file.equals(rhs._multiple_locations_file);
     }
     
+    public StpLoglikelihoodType getStpLoglikelihoodType() { return _stp_loglikelihood_type; }
+    public void setStpLoglikelihoodType(int ord){
+        try { _stp_loglikelihood_type = StpLoglikelihoodType.values()[ord];
+        } catch (ArrayIndexOutOfBoundsException e) { ThrowOrdinalIndexException(ord, StpLoglikelihoodType.values()); }
+    }
     public boolean getCreateEmailSummaryFile() { return _create_email_summary_file; }
     public void setCreateEmailSummaryFile(boolean b) { _create_email_summary_file = b; }            
     public double getEmailSummaryValue() { return _email_summary_cutoff; }

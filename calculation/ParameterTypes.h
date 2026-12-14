@@ -187,7 +187,9 @@ enum ParameterType
     EMAIL_BODY_NO_SIGNIFICANT,      /* no longer used */
     MULTIPLE_LOCATIONS_FILE,        /* file which defines the locations of each group */
     TIMETRENDLENGTH,                /* nonparametric time trend adjustment length (integer) */
-    TIMETRENDPERC_TYPE              /* time trend adjustment percentage type (enumeration) */	
+    TIMETRENDPERC_TYPE,             /* time trend adjustment percentage type (enumeration) */	
+    STP_LOGLIKELIHOOD_TYPE,         /* space-time permutation log-likelihood method */
+    MEMOIZED_HYPERGEOMETRIC         /* hypergeometric calculation strategy */
 };
 /** frequency of prospective analyses */
 enum ProspectiveFrequencySelection {
@@ -410,12 +412,9 @@ enum TemporalGraphReportType
     X_MCL_ONLY,                    /* generate a temporal graph for the first X likley clusters */
     SIGNIFICANT_ONLY               /* generate a temporal graph for significant clusters only */
 };
-/** space-time permutation algorithm */
-enum SpaceTimePermutationAlgorithmType
-{
-    STP_DERIVED = 0,               /* derived from original data */
-    STP_HYPERGEOMETRIC,            /* hypergeometric distribution */
-    STP_POISSON                    /* Poisson distribution */
+enum StpLoglikelihoodType {/** space-time permutation log-likelihood type */
+    POISSON_APPROXIMATION = 0, /* Poisson distribution */
+    HYPERGEOMETRIC_DISTRIBUTION /* hypergeometric distribution */
 };
 //*****************************************************************************
 #endif

@@ -477,6 +477,9 @@
     <ClInclude Include="..\calculation\satscan_data\DataSet.h">
       <Filter>Header Files\source\calculation\satscan_data</Filter>
     </ClInclude>
+    <ClInclude Include="..\calculation\satscan_data\HypergeometricProbabilityLookup.h">
+      <Filter>Header Files\source\calculation\satscan_data</Filter>
+    </ClInclude>
     <ClInclude Include="..\calculation\satscan_data\DataSetGateway.h">
       <Filter>Header Files\source\calculation\satscan_data</Filter>
     </ClInclude>
@@ -972,6 +975,9 @@
       <Filter>Source Files\source\calculation\satscan_data</Filter>
     </ClCompile>
     <ClCompile Include="..\calculation\satscan_data\DataSet.cpp">
+      <Filter>Source Files\source\calculation\satscan_data</Filter>
+    </ClCompile>
+    <ClCompile Include="..\calculation\satscan_data\HypergeometricProbabilityLookup.cpp">
       <Filter>Source Files\source\calculation\satscan_data</Filter>
     </ClCompile>
     <ClCompile Include="..\calculation\satscan_data\DataSetGateway.cpp">

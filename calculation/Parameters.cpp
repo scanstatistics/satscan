@@ -9,7 +9,7 @@
 
 const int CParameters::MAXIMUM_ITERATIVE_ANALYSES = 32000;
 const int CParameters::MAXIMUM_ELLIPSOIDS = 10;
-const int CParameters::giNumParameters = 182;
+const int CParameters::giNumParameters = 184;
 const unsigned int CParameters::DEFAULT_EARLY_TERM_THRESHOLD = 5;
 const unsigned int CParameters::MIN_EARLY_TERM_THRESHOLD = 50;
 
@@ -198,11 +198,13 @@ bool  CParameters::operator==(const CParameters& rhs) const {
   if (_email_custom_message_body != rhs._email_custom_message_body) return false;
   if (_email_attach_results != rhs._email_attach_results) return false;
   if (_email_include_results_directory != rhs._email_include_results_directory) return false;
-  if (_multiple_locations_file != _multiple_locations_file) return false;
-  if (_linelist_individuals_cache_name != _linelist_individuals_cache_name) return false;
-  if (_linelist_csv_cutoff != _linelist_csv_cutoff) return false;
+  if (_multiple_locations_file != rhs._multiple_locations_file) return false;
+  if (_linelist_individuals_cache_name != rhs._linelist_individuals_cache_name) return false;
+  if (_linelist_csv_cutoff != rhs._linelist_csv_cutoff) return false;
   //if (_input_sources != _input_sources) return false;
-  if (_data_source_names != _data_source_names) return false;
+  if (_data_source_names != rhs._data_source_names) return false;
+  if (_memoized_hypergeometric != rhs._memoized_hypergeometric) return false;
+  if (_stp_loglikelihood_type != rhs._stp_loglikelihood_type) return false;
 
   return true;
 }
@@ -462,8 +464,8 @@ void CParameters::Copy(const CParameters &rhs) {
   _linelist_csv_cutoff = rhs._linelist_csv_cutoff;
   _create_email_summary_file = rhs._create_email_summary_file;
   _email_summary_cutoff = rhs._email_summary_cutoff;
-  _stp_algorithm_type = rhs._stp_algorithm_type;
-  _stp_as_hypergeometric = rhs._stp_as_hypergeometric;
+  _memoized_hypergeometric = rhs._memoized_hypergeometric;
+  _stp_loglikelihood_type = rhs._stp_loglikelihood_type;
 }
 
 /* Returns whether line list data is read from case file - the user used file wizard to define line list columns */
@@ -642,7 +644,7 @@ bool CParameters::GetPermitsCentricExecution(bool excludePValue) const {
     if (UseLocationNeighborsFile()) return false;
     if (UsingMultipleCoordinatesMetaLocations()) return false;
     if (getCalculateOliveirasF()) return false;
-    if (GetProbabilityModelType() == SPACETIMEPERMUTATION && _stp_as_hypergeometric) return false;
+    if (isHypergeometric()) return false;
     return true;
 }
 
@@ -797,29 +799,6 @@ void CParameters::SetStartRangeStartDate(const char * sStartRangeStartDate) {
 /** Sets start range start date. Throws exception. */
 void CParameters::SetStartRangeEndDate(const char * sStartRangeEndDate) {
   gsStartRangeEndDate = sStartRangeEndDate;
-}
-
-/** Sets the Space-Time Permutation algorithm type. */
-void CParameters::setSTPAlgorithmType(SpaceTimePermutationAlgorithmType e) {
-    if (GetProbabilityModelType() != SPACETIMEPERMUTATION) return; // skip if not space-time permutation analysis
-    _stp_algorithm_type = e < STP_DERIVED || e > STP_POISSON ? STP_DERIVED : e;
-    // Check that setting agrees with other parameter settings. Later we'll do follow-up validation based on read data.
-    switch (_stp_algorithm_type) {
-        case STP_DERIVED:
-            _stp_as_hypergeometric = !getAdjustForWeeklyTrends() && getNumFileSets() == 1;
-            break;
-        case STP_HYPERGEOMETRIC:
-            if (getAdjustForWeeklyTrends() || getNumFileSets() > 1 || GetAnalysisType() == SPACETIME)
-                throw resolvable_error(
-                    "Error: The space-time permutation using the hypergeometric algorithm is not supported for:\n"
-                    "- retrospective space-time analysis\n- multiple data sets\n- when adjusting for weekly trends\n"
-                    "Please select derived or the Poisson approximation option instead.\n"
-                );
-            break;
-        case STP_POISSON:
-            _stp_as_hypergeometric = false;
-            break;
-    }
 }
 
 /** Sets analysis type. Throws exception if out of range. */
@@ -1119,8 +1098,11 @@ void CParameters::SetAsDefaulted() {
   _linelist_csv_cutoff = 1;
   _create_email_summary_file = false;
   _email_summary_cutoff = 0.05;
-  _stp_algorithm_type = STP_POISSON;
-  _stp_as_hypergeometric = false;
+  // Use pre-calculated lookup table by default, which should be faster than on-demand calculating.
+  // There isn't a clear way to make this determination on the fly such that the optimal outcome
+  // is achieved in terms of memory needs and execution speed.
+  _memoized_hypergeometric = false;
+  _stp_loglikelihood_type = POISSON_APPROXIMATION;
 }
 
 /** Sets start range start date. Throws exception. */
@@ -1138,6 +1120,13 @@ void CParameters::SetExecutionType(ExecutionType eExecutionType) {
   if (AUTOMATIC > eExecutionType || CENTRICALLY < eExecutionType)
     throw prg_error("Enumeration %d out of range [%d,%d].", "SetExecutionType()", eExecutionType, AUTOMATIC, CENTRICALLY);
   geExecutionType = eExecutionType;
+}
+
+/** Sets space-time permutation log-likelihood type. Throws exception if out of range. */
+void CParameters::setStpLoglikelihoodType(StpLoglikelihoodType e) {
+    if (e < POISSON_APPROXIMATION || e > HYPERGEOMETRIC_DISTRIBUTION)
+        throw prg_error("Enumeration %d out of range [%d,%d].", __func__, e, POISSON_APPROXIMATION, HYPERGEOMETRIC_DISTRIBUTION);
+    _stp_loglikelihood_type = e;
 }
 
 /** Sets clusters to include type. Throws exception if out of range. */

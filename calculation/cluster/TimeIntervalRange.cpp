@@ -131,7 +131,7 @@ void AbstractHypergeometricTemporalDataEvaluator::getCasesInTimeWindowsCollectio
 HypergeometricTemporalDataEvaluator::HypergeometricTemporalDataEvaluator(
     const CSaTScanData& DataHub, AbstractLikelihoodCalculator& Calculator,
     IncludeClustersType eIncludeClustersType, ExecutionType eExecutionType
-) : AbstractHypergeometricTemporalDataEvaluator(DataHub, Calculator, eIncludeClustersType), _look_up(0){
+) : AbstractHypergeometricTemporalDataEvaluator(DataHub, Calculator, eIncludeClustersType) {
     gpCalculationMethod = &AbstractLikelihoodCalculator::CalculateMaximizingValue;
     _default_maximizing_value = -std::numeric_limits<double>::max();
     _pt_counts = DataHub.GetDataSetHandler().GetDataSet().getCaseData_PT();
@@ -150,7 +150,6 @@ void HypergeometricTemporalDataEvaluator::CompareClusterSet(CCluster& Running, C
     if (S < 2 || S > gDataHub.GetDataSetHandler().GetDataSet().getTotalCases() - 2)
         return;
 
-    const auto& spatialcases = _look_up->getSpatialCases(S);
     int iWindowStart, iMinWindowStart;
     gpMaxWindowLengthIndicator->reset();
     int iMaxEndWindow = std::min(ENDRANGE_ENDDATE, STARTRANGE_ENDDATE + giMaxWindowLength);
@@ -161,8 +160,8 @@ void HypergeometricTemporalDataEvaluator::CompareClusterSet(CCluster& Running, C
             Data.gtCases = pCases[iWindowStart] - pCases[iWindowEnd];
             Data.gtMeasure = pMeasure[iWindowStart] - pMeasure[iWindowEnd];
             if ((gLikelihoodCalculator.*pRateCheck)(Data.gtCases, Data.gtMeasure)) {
-                Running.m_nRatio = _look_up->getProbabilityFor(
-                    _pt_counts[iWindowStart] - _pt_counts[iWindowEnd], spatialcases, Data.gtCases
+                Running.m_nRatio = _accessor.getProbabilityFor(
+                    _pt_counts[iWindowStart] - _pt_counts[iWindowEnd], S, Data.gtCases
                 );
                 Running.m_nFirstInterval = iWindowStart;
                 Running.m_nLastInterval = iWindowEnd;
@@ -192,7 +191,6 @@ double HypergeometricTemporalDataEvaluator::ComputeMaximizingValue(AbstractTempo
     if (S < 2 || S > gDataHub.GetDataSetHandler().GetDataSet().getTotalCases() - 2)
         return maxValue;
 
-    const auto& spatialcases = _look_up->getSpatialCases(S);
     int iWindowStart, iMaxStartWindow;
     gpMaxWindowLengthIndicator->reset();
     int iMaxEndWindow = std::min(ENDRANGE_ENDDATE, STARTRANGE_ENDDATE + giMaxWindowLength);
@@ -204,7 +202,7 @@ double HypergeometricTemporalDataEvaluator::ComputeMaximizingValue(AbstractTempo
             Data.gtMeasure = pMeasure[iWindowStart] - pMeasure[iWindowEnd];
             if ((gLikelihoodCalculator.*pRateCheck)(Data.gtCases, Data.gtMeasure))
                 maxValue = std::max(maxValue,
-                    _look_up->getProbabilityFor(_pt_counts[iWindowStart] - _pt_counts[iWindowEnd], spatialcases, Data.gtCases)
+                    _accessor.getProbabilityFor(_pt_counts[iWindowStart] - _pt_counts[iWindowEnd], S, Data.gtCases)
                 );
         }
     }
@@ -247,7 +245,7 @@ void MultisetHypergeometricTemporalDataEvaluator::CompareClusterSet(CCluster& Ru
                     Datum.gtCases = Datum.gpCases[iWindowStart] - Datum.gpCases[iWindowEnd];
                     Datum.gtMeasure = Datum.gpMeasure[iWindowStart] - Datum.gpMeasure[iWindowEnd];
                     Unifier.AdjoinRatioHypergeometric(
-                        gLikelihoodCalculator, *_look_ups[t], 
+                        gLikelihoodCalculator, *_accessors[t],
                         _pt_counts[t][iWindowStart] - _pt_counts[t][iWindowEnd], S, Datum.gtCases, Datum.gtMeasure, t
                     );
                 }
@@ -293,8 +291,8 @@ double MultisetHypergeometricTemporalDataEvaluator::ComputeMaximizingValue(Abstr
                 // Nothing to evaluate if fewer than 2 cases in the cluster or if S is greater than total cases - 2.
                 if (S >= 2 && S <= gDataHub.GetDataSetHandler().GetDataSet(t).getTotalCases() - 2) { // TODO: move somewhere else, check once?
                     Unifier.AdjoinRatioHypergeometric(
-                        gLikelihoodCalculator, *_look_ups[t], 
-                        _pt_counts[t][iWindowStart] - _pt_counts[t][iWindowEnd], S, 
+                        gLikelihoodCalculator, *_accessors[t],
+                        _pt_counts[t][iWindowStart] - _pt_counts[t][iWindowEnd], S,
                         Datum.gpCases[iWindowStart] - Datum.gpCases[iWindowEnd],
                         Datum.gpMeasure[iWindowStart] - Datum.gpMeasure[iWindowEnd], t
                     );

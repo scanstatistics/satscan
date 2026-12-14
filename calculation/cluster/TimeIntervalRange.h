@@ -6,6 +6,7 @@
 #include "JulianDates.h"
 #include "TimeIntervals.h"
 #include "DataSet.h"
+#include "HypergeometricProbabilityLookup.h"
 
 class CSaTScanData; /** forward class declaration */
 class CCluster; /** forward class declaration */
@@ -43,7 +44,9 @@ class HypergeometricTemporalDataEvaluator : public AbstractHypergeometricTempora
         MAXIMIZE_FUNCPTR gpCalculationMethod;
         double _default_maximizing_value;
         count_t* _pt_counts;
-        const HypergeometricProbabilityLookup * _look_up;
+        /** This evaluator is constructed per analysis object, and so per thread, which is what
+            makes an unsynchronized accessor safe here. */
+        HypergeometricProbabilityAccessor _accessor;
 
     public:
         HypergeometricTemporalDataEvaluator(
@@ -54,14 +57,15 @@ class HypergeometricTemporalDataEvaluator : public AbstractHypergeometricTempora
         virtual void CompareMeasures(AbstractTemporalClusterData& ClusterData, CMeasureList& MeasureList);
         virtual void CompareClusterSet(CCluster& Running, CClusterSet& ClusterSet);
         virtual double ComputeMaximizingValue(AbstractTemporalClusterData& ClusterData);
-        virtual void associate(const HypergeometricProbabilityLookup& lookup) { _look_up = &lookup; }
+        virtual void associate(const HypergeometricProbabilityLookup& lookup) { _accessor.bind(lookup); }
 };
 
 /** Temporal window evaluator for the hypergeometric distribution using multiple data sets (work-in-progress). */
 class MultisetHypergeometricTemporalDataEvaluator : public AbstractHypergeometricTemporalDataEvaluator {
     private:
         std::vector<count_t*> _pt_counts;
-        std::vector<const HypergeometricProbabilityLookup*> _look_ups;
+        /** Held by pointer because the accessor is deliberately non-copyable. */
+        std::vector<std::unique_ptr<HypergeometricProbabilityAccessor>> _accessors;
 
     public:
         MultisetHypergeometricTemporalDataEvaluator(
@@ -72,7 +76,9 @@ class MultisetHypergeometricTemporalDataEvaluator : public AbstractHypergeometri
         virtual void CompareMeasures(AbstractTemporalClusterData& ClusterData, CMeasureList& MeasureList);
         virtual void CompareClusterSet(CCluster& Running, CClusterSet& ClusterSet);
         virtual double ComputeMaximizingValue(AbstractTemporalClusterData& ClusterData);
-        virtual void associate(const HypergeometricProbabilityLookup& lookup) { _look_ups.push_back(&lookup); }
+        virtual void associate(const HypergeometricProbabilityLookup& lookup) {
+            _accessors.push_back(std::unique_ptr<HypergeometricProbabilityAccessor>(new HypergeometricProbabilityAccessor(lookup)));
+        }
 };
 
 /** Temporal window evaluator used when adjusting for temporal trends nonparametrically. */

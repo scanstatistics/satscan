@@ -9,7 +9,7 @@
 
 /** Returns a new cluster set object. */
 std::shared_ptr<CClusterSet> CClusterSet::getNewCClusterSetObject(const CCluster& cluster, const CSaTScanData& dataHub) {
-    bool maximizing = !(dataHub.GetParameters().getSTPasHypergeometric() && dataHub.GetNumDataSets() == 1);
+    bool maximizing = !(dataHub.GetParameters().isHypergeometric() && dataHub.GetNumDataSets() == 1);
     if (!dataHub.GetParameters().GetIsIterativeScanning() &&
         (dataHub.GetParameters().GetAnalysisType() == SPACETIME || dataHub.GetParameters().GetAnalysisType() == PURELYTEMPORAL))
         return std::shared_ptr<CClusterSet>(new CClusterSetTemporalOverlap(cluster, dataHub.GetNumTimeIntervals(), maximizing));
@@ -70,7 +70,7 @@ void CClusterSetTemporalOverlap::findOtherNotTemporalOverlapping(CClusterSet::Cl
 CClusterSetCollections::CClusterSetCollections(const CSaTScanData& data_hub)
 :_data_hub(data_hub), _parameters(data_hub.GetParameters()), _cluster_type((ClusterType)0) {
     // Note hypergeometric specialization.
-    _isSpecializedHypergeometric = (_parameters.getSTPasHypergeometric() && _data_hub.GetNumDataSets() == 1);
+    _isSpecializedHypergeometric = (_parameters.isHypergeometric() && _data_hub.GetNumDataSets() == 1);
 }
 
 /* returns index into class vector _cluster_sets for 'shapeOffset' */

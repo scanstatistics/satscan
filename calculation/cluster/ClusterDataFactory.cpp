@@ -67,7 +67,7 @@ AbstractTemporalClusterData * ClusterDataFactory::GetNewTemporalClusterData(cons
 /** Returns newly created SpaceTimeData object as AbstractTemporalClusterData
     pointer. Caller is responsible for object destruction.*/
 AbstractTemporalClusterData * ClusterDataFactory::GetNewSpaceTimeClusterData(const DataSetInterface& Interface) const {
-  if (_parameters.getSTPasHypergeometric())
+  if (_parameters.isHypergeometric())
       return new SpaceTimeDataHyper(Interface);
   return new SpaceTimeData(Interface);
 }
@@ -75,7 +75,7 @@ AbstractTemporalClusterData * ClusterDataFactory::GetNewSpaceTimeClusterData(con
 /** Returns newly created SpaceTimeData object as AbstractTemporalClusterData
     pointer. Caller is responsible for object destruction.*/
 AbstractTemporalClusterData * ClusterDataFactory::GetNewSpaceTimeClusterData(const AbstractDataSetGateway& DataGateway) const {
-    if (_parameters.getSTPasHypergeometric())
+    if (_parameters.isHypergeometric())
         return new SpaceTimeDataHyper(DataGateway);
     return new SpaceTimeData(DataGateway);
 }

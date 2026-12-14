@@ -373,8 +373,6 @@ ParametersPrint::SettingContainer_t& ParametersPrint::getAnalysisParameters(Sett
         settings.clear();
         settings.push_back(std::make_pair("Type of Analysis", GetAnalysisTypeAsString()));
         settings.push_back(std::make_pair("Probability Model", GetProbabilityModelTypeAsString()));
-        if (_parameters.getSTPasHypergeometric())
-            settings.back().second += " (Hypergeometric)";
         settings.push_back(std::make_pair("Scan For Areas With", GetAreaScanRateTypeAsString()));
         if (eAnalysisType != PURELYSPATIAL) {
             buffer = "Time Aggregation Units";
@@ -729,6 +727,14 @@ ParametersPrint::SettingContainer_t& ParametersPrint::getMiscellaneousAnalysisPa
             default: throw prg_error("Unknown prospective frequency selection '%d'.\n", "PrintMiscellaneousAnalysisParameters()", _parameters.getProspectiveFrequencySelection());
         }
         settings.push_back(std::make_pair("Prospective Analysis Frequency", buffer));
+    }
+    if (_parameters.GetProbabilityModelType() == SPACETIMEPERMUTATION) {
+        switch (_parameters.getStpLoglikelihoodType()) {
+            case POISSON_APPROXIMATION: buffer = "Poisson Approximation"; break;
+            case HYPERGEOMETRIC_DISTRIBUTION: buffer = "Hypergeometric"; break;
+            default: throw prg_error("Unknown stp log-likelihood type (%d).", __func__, _parameters.getStpLoglikelihoodType());
+        }
+        settings.emplace_back("Spacetime Permutation Loglikelihood", buffer);
     }
     return settings;
 }

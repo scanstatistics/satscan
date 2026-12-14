@@ -36,7 +36,7 @@ class DataStreamAccumulator {
 };
 
 
-class HypergeometricProbabilityLookup;
+class HypergeometricProbabilityAccessor; /** forward class declaration */
 
 /** Abstract base class for unifying calculated data set loglikelihood ratios. */
 class AbstractLoglikelihoodRatioUnifier {
@@ -59,7 +59,7 @@ class AbstractLoglikelihoodRatioUnifier {
         virtual void AdjoinRatio(AbstractLikelihoodCalculator& Calculator, count_t tCases, measure_t tMeasure, measure_t tMeasureAux, measure_t tMeasureAux2, const boost::dynamic_bitset<>& positiveBatches, const boost::dynamic_bitset<>& Batches, size_t tSetIndex) = 0;
         virtual void AdjoinRatio(double llr, AbstractLikelihoodCalculator& Calculator, count_t tCases, measure_t tMeasure) {/* nop */ }
         virtual void AdjoinRatioHypergeometric(AbstractLikelihoodCalculator& Calculator,
-            const HypergeometricProbabilityLookup& lookup, count_t T, count_t S, count_t cases, measure_t measure, size_t tSetIndex
+            const HypergeometricProbabilityAccessor& accessor, count_t T, count_t S, count_t cases, measure_t measure, size_t tSetIndex
         );
         virtual void AdjoinRatioNonparametric(AbstractLikelihoodCalculator& Calculator, count_t tCases, measure_t tMeasure, count_t totalCases, measure_t totalMeasure, size_t tSetIndex) = 0;
         virtual void AdjoinRatioSimulation(AbstractLikelihoodCalculator& Calculator, count_t tCases, measure_t tMeasure, measure_t tMeasureAux, measure_t tMeasureAux2, const boost::dynamic_bitset<>& positiveBatches, const boost::dynamic_bitset<>& Batches, size_t tSetIndex) = 0;
@@ -111,7 +111,7 @@ class MultivariateUnifierHighRate : public AbstractLoglikelihoodRatioUnifier {
         virtual void AdjoinRatio(AbstractLikelihoodCalculator& Calculator, const std::vector<count_t>& vOrdinalCases, size_t tSetIndex);
         virtual void AdjoinRatio(AbstractLikelihoodCalculator& Calculator, count_t tCases, measure_t tMeasure, measure_t tMeasureAux, measure_t tMeasureAux2, const boost::dynamic_bitset<>& positiveBatches, const boost::dynamic_bitset<>& Batches, size_t tSetIndex);
         virtual void AdjoinRatioHypergeometric(AbstractLikelihoodCalculator& Calculator,
-            const HypergeometricProbabilityLookup& lookup, count_t T, count_t S, count_t cases, measure_t measure, size_t tSetIndex
+            const HypergeometricProbabilityAccessor& accessor, count_t T, count_t S, count_t cases, measure_t measure, size_t tSetIndex
         );
         virtual void AdjoinRatioSimulation(AbstractLikelihoodCalculator& Calculator, count_t tCases, measure_t tMeasure, measure_t tMeasureAux, measure_t tMeasureAux2, const boost::dynamic_bitset<>& positiveBatches, const boost::dynamic_bitset<>& Batches, size_t tSetIndex);
         virtual void AdjoinRatioNonparametric(AbstractLikelihoodCalculator& Calculator, count_t tCases, measure_t tMeasure, count_t totalCases, measure_t totalMeasure, size_t tSetIndex);
@@ -148,7 +148,7 @@ class MultivariateUnifierLowRate : public AbstractLoglikelihoodRatioUnifier {
         virtual void AdjoinRatio(AbstractLikelihoodCalculator& Calculator, const std::vector<count_t>& vOrdinalCases, size_t tSetIndex);
         virtual void AdjoinRatio(AbstractLikelihoodCalculator& Calculator, count_t tCases, measure_t tMeasure, measure_t tMeasureAux, measure_t tMeasureAux2, const boost::dynamic_bitset<>& positiveBatches, const boost::dynamic_bitset<>& Batches, size_t tSetIndex);
         virtual void AdjoinRatioHypergeometric(AbstractLikelihoodCalculator& Calculator,
-            const HypergeometricProbabilityLookup& lookup, count_t T, count_t S, count_t cases, measure_t measure, size_t tSetIndex
+            const HypergeometricProbabilityAccessor& accessor, count_t T, count_t S, count_t cases, measure_t measure, size_t tSetIndex
         );
         virtual void AdjoinRatioNonparametric(AbstractLikelihoodCalculator& Calculator, count_t tCases, measure_t tMeasure, count_t totalCases, measure_t totalMeasure, size_t tSetIndex);
         virtual void AdjoinRatioSimulation(AbstractLikelihoodCalculator& Calculator, count_t tCases, measure_t tMeasure, measure_t tMeasureAux, measure_t tMeasureAux2, const boost::dynamic_bitset<>& positiveBatches, const boost::dynamic_bitset<>& Batches, size_t tSetIndex);
@@ -184,7 +184,7 @@ class MultivariateUnifierHighLowRate : public AbstractLoglikelihoodRatioUnifier 
         virtual void AdjoinRatio(AbstractLikelihoodCalculator& Calculator, const std::vector<count_t>& vOrdinalCases, size_t tSetIndex);
         virtual void AdjoinRatio(AbstractLikelihoodCalculator& Calculator, count_t tCases, measure_t tMeasure, measure_t tMeasureAux, measure_t tMeasureAux2, const boost::dynamic_bitset<>& positiveBatches, const boost::dynamic_bitset<>& Batches, size_t tSetIndex);
         virtual void AdjoinRatioHypergeometric(AbstractLikelihoodCalculator& Calculator,
-            const HypergeometricProbabilityLookup& lookup, count_t T, count_t S, count_t cases, measure_t measure, size_t tSetIndex
+            const HypergeometricProbabilityAccessor& accessor, count_t T, count_t S, count_t cases, measure_t measure, size_t tSetIndex
         );
         virtual void AdjoinRatioNonparametric(AbstractLikelihoodCalculator& Calculator, count_t tCases, measure_t tMeasure, count_t totalCases, measure_t totalMeasure, size_t tSetIndex);
         virtual void AdjoinRatioSimulation(AbstractLikelihoodCalculator& Calculator, count_t tCases, measure_t tMeasure, measure_t tMeasureAux, measure_t tMeasureAux2, const boost::dynamic_bitset<>& positiveBatches, const boost::dynamic_bitset<>& Batches, size_t tSetIndex);
@@ -226,7 +226,7 @@ class AdjustmentUnifier : public AbstractLoglikelihoodRatioUnifier {
         virtual void AdjoinRatio(AbstractLikelihoodCalculator& Calculator, count_t tCases, measure_t tMeasure, count_t casesInPeriod, measure_t measureInPeriod, size_t tSetIndex);
         virtual void AdjoinRatio(AbstractLikelihoodCalculator& Calculator, count_t tCases, measure_t tMeasure, measure_t tMeasureAux, measure_t tMeasureAux2, const boost::dynamic_bitset<>& positiveBatches, const boost::dynamic_bitset<>& Batches, size_t tSetIndex);
         virtual void AdjoinRatioHypergeometric(AbstractLikelihoodCalculator& Calculator,
-            const HypergeometricProbabilityLookup& lookup, count_t T, count_t S, count_t cases, measure_t measure, size_t tSetIndex
+            const HypergeometricProbabilityAccessor& accessor, count_t T, count_t S, count_t cases, measure_t measure, size_t tSetIndex
         );
         virtual void AdjoinRatioNonparametric(AbstractLikelihoodCalculator& Calculator, count_t tCases, measure_t tMeasure, count_t totalCases, measure_t totalMeasure, size_t tSetIndex);
         virtual void AdjoinRatioSimulation(AbstractLikelihoodCalculator& Calculator, count_t tCases, measure_t tMeasure, measure_t tMeasureAux, measure_t tMeasureAux2, const boost::dynamic_bitset<>& positiveBatches, const boost::dynamic_bitset<>& Batches, size_t tSetIndex);
@@ -285,7 +285,7 @@ class AdjustmentUnifierRiskThreshold : public AdjustmentUnifier {
 
         virtual void AdjoinRatio(AbstractLikelihoodCalculator& Calculator, count_t tCases, measure_t tMeasure, size_t tSetIndex);
         virtual void AdjoinRatioHypergeometric(AbstractLikelihoodCalculator& Calculator,
-            const HypergeometricProbabilityLookup& lookup, count_t T, count_t S, count_t cases, measure_t measure, size_t tSetIndex
+            const HypergeometricProbabilityAccessor& accessor, count_t T, count_t S, count_t cases, measure_t measure, size_t tSetIndex
         );
         virtual void AdjoinRatioNonparametric(AbstractLikelihoodCalculator& Calculator, count_t tCases, measure_t tMeasure, count_t totalCases, measure_t totalMeasure, size_t tSetIndex);
 };

@@ -462,6 +462,8 @@ void IniParameterFileAccess::WriteMiscellaneousAnalysisSettings(IniFile& WriteFi
         WriteIniParameter(WriteFile, PROSPECTIVE_FREQ_SELECTION, GetParameterString(PROSPECTIVE_FREQ_SELECTION, s).c_str(), GetParameterComment(PROSPECTIVE_FREQ_SELECTION));
         WriteIniParameter(WriteFile, PROSPECTIVE_FREQ_TYPE, GetParameterString(PROSPECTIVE_FREQ_TYPE, s).c_str(), GetParameterComment(PROSPECTIVE_FREQ_TYPE));
         WriteIniParameter(WriteFile, PROSPECTIVE_FREQ, GetParameterString(PROSPECTIVE_FREQ, s).c_str(), GetParameterComment(PROSPECTIVE_FREQ));
+        WriteIniParameter(WriteFile, STP_LOGLIKELIHOOD_TYPE, GetParameterString(STP_LOGLIKELIHOOD_TYPE, s).c_str(), GetParameterComment(STP_LOGLIKELIHOOD_TYPE));
+        WriteIniParameter(WriteFile, MEMOIZED_HYPERGEOMETRIC, GetParameterString(MEMOIZED_HYPERGEOMETRIC, s).c_str(), GetParameterComment(MEMOIZED_HYPERGEOMETRIC));
     } catch (prg_exception& x) {
         x.addTrace("WriteMiscellaneousAnalysisSettings()","IniParameterFileAccess");
         throw;

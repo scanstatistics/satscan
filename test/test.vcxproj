@@ -220,6 +220,7 @@
     <ClInclude Include="..\calculation\satscan_data\LocationNetwork.h" />
     <ClInclude Include="..\calculation\satscan_data\ClosedLoopData.h" />
     <ClInclude Include="..\calculation\satscan_data\DataSet.h" />
+    <ClInclude Include="..\calculation\satscan_data\HypergeometricProbabilityLookup.h" />
     <ClInclude Include="..\calculation\satscan_data\DataSetGateway.h" />
     <ClInclude Include="..\calculation\satscan_data\DataSetHandler.h" />
     <ClInclude Include="..\calculation\satscan_data\DataSetInterface.h" />
@@ -414,6 +415,7 @@
     <ClCompile Include="..\calculation\satscan_data\LocationNetwork.cpp" />
     <ClCompile Include="..\calculation\satscan_data\ClosedLoopData.cpp" />
     <ClCompile Include="..\calculation\satscan_data\DataSet.cpp" />
+    <ClCompile Include="..\calculation\satscan_data\HypergeometricProbabilityLookup.cpp" />
     <ClCompile Include="..\calculation\satscan_data\DataSetGateway.cpp" />
     <ClCompile Include="..\calculation\satscan_data\DataSetHandler.cpp" />
     <ClCompile Include="..\calculation\satscan_data\DataSetInterface.cpp" />

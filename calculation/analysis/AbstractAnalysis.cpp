@@ -59,7 +59,7 @@ AbstractAnalysis::AbstractAnalysis(const CParameters& Parameters, const CSaTScan
             _replica_process_type = ClusterEvaluation;
         } else if (_parameters.GetProbabilityModelType() == SPACETIMEPERMUTATION) {
             _cluster_data_factory.reset(new ClusterDataFactory(_parameters));
-            if (_parameters.getSTPasHypergeometric())
+            if (_parameters.isHypergeometric())
                 _replica_process_type = ClusterEvaluation;
             else
                 _replica_process_type = MeasureListEvaluation;
@@ -94,7 +94,7 @@ AbstractLikelihoodCalculator * AbstractAnalysis::GetNewLikelihoodCalculator(cons
         case HOMOGENEOUSPOISSON:
         case EXPONENTIAL: return new PoissonLikelihoodCalculator(DataHub);
         case SPACETIMEPERMUTATION:
-            if (DataHub.GetParameters().getSTPasHypergeometric())
+            if (DataHub.GetParameters().isHypergeometric())
                 return new HypergeometricLikelihoodCalculator(DataHub);
             return new PoissonLikelihoodCalculator(DataHub);
         case BATCHED: return new BatchedLikelihoodCalculator(DataHub);
@@ -199,7 +199,7 @@ CTimeIntervals * AbstractAnalysis::GetNewTemporalDataEvaluatorObject(IncludeClus
             if (_parameters.GetSpatialAdjustmentType() == SPATIAL_STRATIFIED_RANDOMIZATION)
                 return new BernoulliSpatialStratifiedTemporalDataEvaluator(_data_hub, *_likelihood_calculator, eIncludeClustersType, eExecutionType);
         case SPACETIMEPERMUTATION:
-            if (_parameters.getSTPasHypergeometric()) {
+            if (_parameters.isHypergeometric()) {
                 if (_data_hub.GetNumDataSets() == 1)
                     return new HypergeometricTemporalDataEvaluator(_data_hub, *_likelihood_calculator, eIncludeClustersType, eExecutionType);
                 return new MultisetHypergeometricTemporalDataEvaluator(_data_hub, *_likelihood_calculator, eIncludeClustersType);
