@@ -2,7 +2,7 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "SaTScan"
-#define MyAppVersion "10.3"
+#define MyAppVersion "10.4 Beta 2"
 #define MyAppPublisher "Information Management Services, Inc."
 #define MyAppURL "https://www.satscan.org/"
 #define MyAppExeName "SaTScan.exe"
@@ -10,7 +10,8 @@
 [Setup]
 ; NOTE: The value of AppId uniquely identifies this application. Do not use the same AppId value in installers for other applications.
 ; (To generate a new GUID, click Tools | Generate GUID inside the IDE.)
-AppId={{AD0046EA-ADC2-4AD7-B623-ADC246EA46EA}
+;AppId={{AD0046EA-ADC2-4AD7-B623-ADC246EA46EA}
+AppId={{104BETA02-ADC2-4AD7-B623-ADC246EA46EA}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 ;AppVerName={#MyAppName} {#MyAppVersion}
@@ -24,8 +25,8 @@ LicenseFile=P:\satscan\licence\SaTScanLicenseAgreement.rtf
 InfoBeforeFile=P:\satscan\build.area\satscan\installers\inno-setup\before-install.rtf
 ; Uncomment the following line to run in non administrative install mode (install for current user only.)
 ;PrivilegesRequired=lowest
-OutputDir=P:\satscan\installers\v.10.3.x
-OutputBaseFilename=install-10_3_windows
+OutputDir=P:\satscan\installers\v.10.4.x
+OutputBaseFilename=install-10_4_windows
 ;SetupIconFile=P:\satscan\build.area\satscan\installers\resources\SaTScan.ico
 Compression=lzma
 SolidCompression=yes
