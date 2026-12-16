@@ -139,6 +139,11 @@ MostLikelyClustersContainer::Cluster_t& MostLikelyClustersContainer::GetClusterR
   return gvTopClusterList.at(tClusterIndex);
 }
 
+/** Removes cluster at index from top clusters collection. */
+void MostLikelyClustersContainer::dropCluster(tract_t tClusterIndex) {
+    gvTopClusterList.erase(gvTopClusterList.begin() + tClusterIndex);
+}
+
 /** According to information contained in 'DataHub', what is the radius of cluster? */
 double MostLikelyClustersContainer::GetClusterRadius(const CSaTScanData& DataHub, CCluster const & theCluster) {
     double dResult;
@@ -772,18 +777,14 @@ bool MostLikelyClustersContainer::ShouldRetainCandidateCluster(ClusterList_t con
 
 /* Sets all clusters in collection as Gini clusters. */
 void MostLikelyClustersContainer::setClustersGini() {
-    ClusterList_t::iterator itr(gvTopClusterList.begin()), itrEnd(gvTopClusterList.end());
-    for (; itr != itrEnd; ++itr) {
-        (*itr)->setAsGiniCluster(true);
-    }
+    for (auto& cluster : gvTopClusterList)
+        cluster->setAsGiniCluster(true);
 }
 
 /* Sets all clusters in collection as Hierarchical clusters. */
 void MostLikelyClustersContainer::setClustersHierarchical() {
-    ClusterList_t::iterator itr(gvTopClusterList.begin()), itrEnd(gvTopClusterList.end());
-    for (; itr != itrEnd; ++itr) {
-        (*itr)->setAsHierarchicalCluster(true);
-    }
+    for (auto& cluster: gvTopClusterList)
+        cluster->setAsHierarchicalCluster(true);
 }
 
 

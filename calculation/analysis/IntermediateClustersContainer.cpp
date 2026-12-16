@@ -90,7 +90,6 @@ int CClusterSetCollections::getClusterSetCollectionIndex(int shapeOffset) {
 SharedClusterVector_t& CClusterSetCollections::getTopClusters(SharedClusterVector_t& clusterCollection) {
     clusterCollection.clear(); // clear collection of any existing objects.
 
-    /*
     if (_isSpecializedHypergeometric) {
         // If performing the space-time permutation as hypergeometric, we need to convert cluster minizing value to LLR.
         // This isn't applicable with multiple sets since we needed to calculate full statistic in that situation.
@@ -101,7 +100,6 @@ SharedClusterVector_t& CClusterSetCollections::getTopClusters(SharedClusterVecto
             }
         }
     }
-    */
 
     // Special behavior for retrospective space-time analyses
     // We're retaining the best clusters about current centroid which do not overlap temporally.
@@ -183,7 +181,7 @@ void CClusterSetCollections::setClusterCollections(const CCluster& cluster, size
         if (!_parameters.GetIsIterativeScanning() && _parameters.GetAnalysisType() == SPACETIME && _cluster_type == SPACETIMECLUSTER)
             cluster_set.reset(new CClusterSetTemporalOverlap(cluster, _data_hub.GetNumTimeIntervals(), _isSpecializedHypergeometric));
         else
-            cluster_set.reset(new CClusterSet(false/*_isSpecializedHypergeometric*/));
+            cluster_set.reset(new CClusterSet(_isSpecializedHypergeometric));
         // When analysis uses gini, there will be more than one spatial window stop (for the different max. spatial sizes of gini).
         for (size_t t = 0; t < _parameters.getExecuteSpatialWindowStops().size(); ++t) {
             CClusterObject addMe(cluster);

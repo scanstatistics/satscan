@@ -1930,7 +1930,7 @@ bool ParametersValidate::ValidateSpatialParameters(BasePrint & PrintDirection) c
                               "the maximum reported spatial cluster size can not be defined as a fixed distance.", BasePrint::P_PARAMERROR, MSG_INVALID_PARAM);
       }
       // For STP we force the max spatial size, as percentage of the population at risk, to be just short of 100%.
-      if (gParameters.GetProbabilityModelType() == SPACETIMEPERMUTATION) {
+      if (gParameters.getSTPasHypergeometric()) {
           const_cast<CParameters&>(gParameters).SetMaxSpatialSizeForType(PERCENTOFPOPULATION, std::nextafter(100.0, -1.0), false);
           const_cast<CParameters&>(gParameters).SetMaxSpatialSizeForType(PERCENTOFPOPULATION, std::nextafter(100.0, -1.0), true);
       }

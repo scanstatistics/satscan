@@ -15,6 +15,101 @@
 #include "boost/thread/mutex.hpp"
 #include "DataSet.h"
 
+////////////////////////////////////// ******* Actionable Extension ****** /////////////////////////////////////////////////////////
+
+namespace ActionableHG {
+    using count_t = std::int64_t;
+    inline long double logChoose(count_t n, count_t k) {
+        if (k < 0 || k > n) return -std::numeric_limits<long double>::infinity();
+        return std::lgamma((long double)n + 1) - std::lgamma((long double)k + 1)
+            - std::lgamma((long double)(n - k) + 1);
+    }
+    // Exact one-sided Fisher noncentral hypergeometric generalized LLR.
+    // Correctness-first implementation. Do not call for every candidate in the full scan.
+    inline double exactHGLLR(count_t C, count_t S, count_t T, count_t x) {
+        if (C <= 0 || S < 0 || S > C || T < 0 || T > C)
+            throw std::invalid_argument("Invalid hypergeometric margins");
+        const count_t lo = std::max<count_t>(0, S + T - C);
+        const count_t hi = std::min(S, T);
+        if (x < lo || x > hi)
+            throw std::invalid_argument("x is outside hypergeometric support");
+        if ((long double)x * C <= (long double)S * T) return 0.0;
+        std::vector<long double> logp;
+        logp.reserve(static_cast<std::size_t>(hi - lo + 1));
+        const long double denom = logChoose(C, T);
+        for (count_t u = lo; u <= hi; ++u)
+            logp.push_back(logChoose(S, u) + logChoose(C - S, T - u) - denom);
+        // If x is the largest possible count, omega_hat approaches infinity.
+        if (x == hi) return static_cast<double>(-logp.back());
+        const auto logZ_and_mean = [&](long double theta) {
+            long double maxTerm = -std::numeric_limits<long double>::infinity();
+            for (std::size_t i = 0; i < logp.size(); ++i)
+                maxTerm = std::max(maxTerm, logp[i] + theta * (lo + (count_t)i));
+            long double sum = 0, weighted = 0;
+            for (std::size_t i = 0; i < logp.size(); ++i) {
+                const long double u = (long double)(lo + (count_t)i);
+                const long double w = std::exp(logp[i] + theta * u - maxTerm);
+                sum += w;
+                weighted += u * w;
+            }
+            return std::pair<long double, long double>(maxTerm + std::log(sum), weighted / sum);
+            };
+        long double left = 0, right = 1;
+        while (logZ_and_mean(right).second < x && right < 1024) right *= 2;
+        for (int i = 0; i < 65; ++i) {
+            const long double mid = (left + right) / 2;
+            if (logZ_and_mean(mid).second < x) left = mid;
+            else right = mid;
+        }
+        const long double theta = (left + right) / 2;
+        const long double ell = theta * x - logZ_and_mean(theta).first;
+        return static_cast<double>(std::max((long double)0, ell));
+    }
+
+    // -log P{X >= x} under the central hypergeometric: the exact conditional upper-tail score.
+    // This is the quantity SaTScan reports as the hypergeometric test statistic (it is what
+    // HypergeometricProbabilityLookup caches, as -P{X >= x}), so values from here are directly
+    // comparable with the LLRs in the cluster output. Note this is NOT exactHGLLR, which is the
+    // noncentral Fisher generalized LLR - a different statistic on a different scale.
+    inline double upperTailScore(count_t C, count_t S, count_t T, count_t x) {
+        if (C <= 0 || S < 0 || S > C || T < 0 || T > C) return std::numeric_limits<double>::quiet_NaN();
+        const count_t lo = std::max<count_t>(0, S + T - C);
+        const count_t hi = std::min(S, T);
+        if (x <= lo) return 0.0;                                             // P = 1
+        if (x > hi) return std::numeric_limits<double>::infinity();          // outside support
+        const long double denom = logChoose(C, T);
+        long double maxTerm = -std::numeric_limits<long double>::infinity();
+        for (count_t u = x; u <= hi; ++u)
+            maxTerm = std::max(maxTerm, logChoose(S, u) + logChoose(C - S, T - u) - denom);
+        long double sum = 0;
+        for (count_t u = x; u <= hi; ++u)
+            sum += std::exp(logChoose(S, u) + logChoose(C - S, T - u) - denom - maxTerm);
+        return static_cast<double>(-(maxTerm + std::log(sum)));
+    }
+
+    inline double localizedScore(count_t C, count_t S, count_t T, double hgLLR) {
+        if (C <= 1 || S < 0 || S > C || T < 0 || T > C || hgLLR < 0)
+            throw std::invalid_argument("Invalid localized-score inputs");
+        const double F = (1.0 - (double)S / C) * ((double)(C - T) / (C - 1));
+        return hgLLR * F;
+    }
+    struct CoreChoice {
+        count_t S = 0;
+        count_t x = 0;
+        std::size_t neighbors = 0;
+        double hgLLR = 0;
+        double score = -1;
+    };
+    inline void consider(CoreChoice& best, count_t C, count_t S, count_t T, count_t x, std::size_t neighbors) {
+        const double llr = exactHGLLR(C, S, T, x);
+        const double score = localizedScore(C, S, T, llr);
+        if (score > best.score || (score == best.score && neighbors < best.neighbors)) {
+            best.S = S; best.x = x; best.neighbors = neighbors;
+            best.hgLLR = llr; best.score = score;
+        }
+    }
+} // namespace ActionableHG
+
 ////////////////////////////////////// ******* First iteration ****** /////////////////////////////////////////////////////////
 
 class SizeConditionalCalibration_1 {

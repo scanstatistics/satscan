@@ -246,7 +246,7 @@ class RealDataSet : public DataSet {
     TwoDimCountArray_t        & getCaseData_Censored() const;
     TwoDimCountArray_t        & getControlData() const;
     HypergeometricProbabilityLookup& refHyperProbLkup() { return _hyper_probability_lkup; }
-    const HypergeometricProbabilityLookup& getHyperProbLkup() { return _hyper_probability_lkup; }
+    const HypergeometricProbabilityLookup& getHyperProbLkup() const { return _hyper_probability_lkup; }
     PopulationData            & getPopulationData() {return *_population;}
     const PopulationData      & getPopulationData() const {return *_population;}
     count_t                     getTotalCases() const {return gtTotalCases;}

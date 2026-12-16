@@ -185,6 +185,7 @@ class MostLikelyClustersContainer {
     static void                 getClusterIdentifiersSet(const CSaTScanData& DataHub, const CCluster& theCluster, boost::dynamic_bitset<>& theSet);
     static double               GetClusterRadius(const CSaTScanData& DataHub, CCluster const & theCluster);
     Cluster_t                 & GetClusterRef(tract_t tClusterIndex);
+    void                        dropCluster(tract_t tClusterIndex);
     double                      getClicCoefficient(const CSaTScanData& DataHub, const SimulationVariables& simVars, double p_cutoff) const;
     double                      getGiniCoefficient(const CSaTScanData& DataHub, const SimulationVariables& simVars, std::optional<double> p_value_cutoff = std::optional<double>(), std::optional<unsigned int> atmost = std::optional<unsigned int>()) const;
     ClusterList_t             & getSignificantClusters(const CSaTScanData& DataHub, const SimulationVariables& simVars, double p_cutoff, ClusterList_t & clusters) const;

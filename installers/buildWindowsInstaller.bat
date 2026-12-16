@@ -15,8 +15,8 @@ if %argCount% NEQ 5 (
 REM script definitions
 set fileshare=\\omni\btp
 
-set satscanversion=10.3
-set satscanversionf=10_3
+set satscanversion=10.4
+set satscanversionf=10_4
 
 set satscan64exe=%fileshare%\satscan\build.area\satscan\batch_application\x64\Release\SaTScanBatch64.exe
 set satscan64dll=%fileshare%\satscan\build.area\satscan\shared_library\x64\Release\satscan64.dll
@@ -24,7 +24,7 @@ set satscanguiexe=%fileshare%\satscan\build.area\satscan\java_application\jni_ap
 
 set satscaninstaller=%fileshare%\satscan\installers\v.%satscanversion%.x\install-%satscanversionf%_windows.exe
 
-set javajdkx64=%fileshare%\satscan\installers\install.applications\java\jdk-25.0.2+10_windows_x64
+set javajdkx64=%fileshare%\satscan\installers\install.applications\java\jdk-25.0.5.1+2_windows_x64
 set runtimeoutputx64=%fileshare%\satscan\build.area\satscan\installers\java\jre_x64
 
 set innosetup="C:\Program Files (x86)\Inno Setup 6\iscc.exe"

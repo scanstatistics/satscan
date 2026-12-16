@@ -1047,7 +1047,7 @@ ParametersPrint::SettingContainer_t& ParametersPrint::getSpatialOutputParameters
         settings.push_back(std::make_pair("Restrict Reporting to Smaller Clusters", (_parameters.GetRestrictingMaximumReportedGeoClusterSize() ? "Yes" : "No")));
         if (_parameters.GetRestrictingMaximumReportedGeoClusterSize()) {
             if (!(_parameters.GetAnalysisType() == PROSPECTIVESPACETIME && _parameters.GetAdjustForEarlierAnalyses())) {
-                if (_parameters.GetProbabilityModelType() == SPACETIMEPERMUTATION)
+                if (_parameters.getSTPasHypergeometric())
                     settings.push_back(std::make_pair("Reported Clusters", "Only clusters smaller < 100% of population at risk"));
                 else
                     settings.push_back(std::make_pair("Reported Clusters", 
@@ -1490,7 +1490,7 @@ ParametersPrint::SettingContainer_t& ParametersPrint::getSpatialWindowParameters
         settings.clear();
         if (_parameters.GetIsPurelyTemporalAnalysis()) return settings;
         if (!(_parameters.GetAnalysisType() == PROSPECTIVESPACETIME && _parameters.GetAdjustForEarlierAnalyses())) {
-            if (_parameters.GetProbabilityModelType() == SPACETIMEPERMUTATION)
+            if (_parameters.getSTPasHypergeometric())
                 settings.push_back(std::make_pair("Maximum Spatial Cluster Size", "< 100% of population at risk"));
             else {
                 settings.push_back(std::make_pair("Maximum Spatial Cluster Size", 

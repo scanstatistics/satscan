@@ -39,7 +39,6 @@ class CCluster {
   protected:
     tract_t                       m_Center;                // Center of cluster (index to grid)
     tract_t                       _central_identifier;     // Index of most central identifier in cluster
-    tract_t                       _num_identifiers;        // Number of neighboring identifiers in cluster
     double                        m_CartesianRadius;       // radius based upon locations in cluster in Cartesian system
     unsigned int                  m_nRank;                 // Rank based on results of simulations
     double                        m_NonCompactnessPenalty; // non-compactness penalty, for ellipses
@@ -78,6 +77,7 @@ class CCluster {
     mutable boost::dynamic_bitset<> _ratio_sets;        // With multiple data set and multivariate scans, potentially not all data sets comprised the LLR.
     int                           m_nFirstInterval;     // Index # of first time interval
     int                           m_nLastInterval;      // Index # of last time interval
+    tract_t                       _num_identifiers;     // Number of neighboring identifiers in cluster
 
     DataSetIndexes_t              getDataSetIndexesComprisedInRatio(const CSaTScanData& DataHub) const;
     virtual AsciiPrintFormat      getAsciiPrintFormat(const CParameters& parameters) const;
@@ -147,6 +147,7 @@ class CCluster {
     RecurrenceInterval_t          GetRecurrenceInterval(const CSaTScanData& Data, unsigned int iReportedCluster, const SimulationVariables& simVars) const;
     virtual std::string         & GetStartDate(std::string& sDateString, const CSaTScanData& DataHub, const char * sep="/") const;
     void                          IncrementRank() {m_nRank++;}
+    void                          setRankExplicit(unsigned int r) { m_nRank = r; }
     virtual void                  Initialize(tract_t nCenter=0);
     bool                          isGiniCluster() const {return _gini_cluster;}
     bool                          isHierarchicalCluster() const { return _hierarchical_cluster; }

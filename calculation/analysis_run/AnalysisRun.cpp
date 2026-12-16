@@ -520,7 +520,7 @@ void AnalysisExecution::finalize() {
 
         //_data_hub.getSizeCalibration_1().print(_results_writer.getTextFile());
         //_data_hub.getSizeCalibration_2().print(_results_writer.getTextFile());
-        _data_hub.getSizeCalibration_3().print(_results_writer.getTextFile());
+        //_data_hub.getSizeCalibration_3().print(_results_writer.getTextFile());
         //_data_hub.getSizeCalibrationAnalytic().print(_results_writer.getTextFile());
     } catch (prg_exception& x) {
         x.addTrace("finalize()", "AnalysisExecution");
@@ -835,6 +835,7 @@ void AnalysisExecution::executeSuccessively() {
     try {
         do { // start analyzing data
 
+            /*
             //auto& calibration = _data_hub.refSizeCalibration_1();
             //calibration.setMode(SizeConditionalCalibration_1::OFF);
             //auto& calibration = _data_hub.refSizeCalibration_2();
@@ -862,6 +863,7 @@ void AnalysisExecution::executeSuccessively() {
                 //calibration.setMode(SizeConditionalCalibration_2::OFF);
                 calibration.setMode(SizeConditionalCalibration_3::OFF);
             }
+            */
 
             ++_analysis_count;
             _significant_at005 = 0;
@@ -878,6 +880,59 @@ void AnalysisExecution::executeSuccessively() {
             if (getClusterCollection().GetNumClustersRetained())
                 executeSuccessiveSimulations();
             if (_print_direction.GetIsCanceled()) return; // detect user cancellation
+
+            // Testing actionable clustersimplementation
+            if (_parameters.getSTPasHypergeometric()) {
+                FileName filename(_parameters.GetOutputFileName().c_str());
+                std::string loc, buffer;
+
+                //std::ofstream profile(printString(buffer, "%sactionable_core_profile.csv", filename.getLocation(loc).c_str()));
+                //profile << "cluster-center,k,C,S,T,x,HG_LLR,F,HG_times_F\n";
+                //std::ofstream chosen(printString(buffer, "%sactionable_core_selected.csv", filename.getLocation(loc).c_str()));
+                //chosen << "cluster-center,selected_neighbors,HG_LLR,HG_times_F,location_ids\n";
+
+                std::ofstream profile3(printString(buffer, "%sthree_region_core_profile.csv", filename.getLocation(loc).c_str()));
+                profile3 << "cluster-center,k0,rank,a,b,S1,x1,e1,p1,S2,x2,p2,S3,x3,p3,logL,ell_core\n";
+                std::ofstream chosen3(printString(buffer, "%sthree_region_core_selected.csv", filename.getLocation(loc).c_str()));
+                chosen3 << "cluster-center,k0,a_star,b_star,logL,gap_to_2nd,feasible_partitions,C,T,S_core,x_core,e_core,ell_core,S_cluster,x_cluster,ell_cluster,ell_drop,num_sims,rank_core,p_core,ri_core_years,ri_core_days,rank_cluster,p_cluster,ri_cluster_years,ri_cluster_days,inner_core_location_ids\n";
+
+                // Simulations are finished by this point, so the simulated LLR file is closed and
+                // complete. Read it once, sorted descending, and rank every reported cluster against it.
+                std::vector<double> simulatedLLRs(CSpaceTimeAnalysis::LoadSimulatedLLRs(_parameters));
+
+                std::unique_ptr<AbstractDataSetGateway> observedDataGateway(_data_hub.GetDataSetHandler().GetNewDataGatewayObject());
+                _data_hub.GetDataSetHandler().GetDataGateway(*observedDataGateway);
+                //get analysis object
+                std::unique_ptr<CAnalysis> pAnalysis(getNewAnalysisObject(_print_direction));
+                //allocate objects used in 'FindTopClusters()' process
+                pAnalysis->AllocateTopClustersObjects(*observedDataGateway);
+                //calculate most likely clusters
+                _data_hub.SetActiveNeighborReferenceType(CSaTScanData::REPORTED);
+
+                auto spacetimeAnalysis = dynamic_cast<CSpaceTimeAnalysis*>(pAnalysis.get());
+                std::cout << _reportClusters.GetNumClustersRetained() << " retained clusters" << std::endl;
+                for (tract_t t = 0; t < _reportClusters.GetNumClustersRetained();) {
+                    //spacetimeAnalysis->WriteActionableCoreForWinner(
+                    //    dynamic_cast<const CSpaceTimeCluster&>(getClusterCollection().GetCluster(t)),
+                    //    *observedDataGateway, profile, chosen
+                    //);
+
+                    // TODO: Nyall to send condition which determines whether this cluster needed
+                    //       to be reduced - then it's either replaced or discarded.
+
+                    std::shared_ptr<CCluster> replaceWith = spacetimeAnalysis->WriteThreeRegionCoreForWinner(
+                        dynamic_cast<const CSpaceTimeCluster&>(_reportClusters.GetCluster(t)),
+                        *observedDataGateway, profile3, chosen3, simulatedLLRs
+                    );
+                    if (replaceWith.get()) {
+                        _reportClusters.GetClusterRef(t) = replaceWith;
+                        ++t;
+                    } else
+                        _reportClusters.dropCluster(t);
+                }
+                _reportClusters.sort(_data_hub);
+            }
+
             // report clusters to output files
             reportClusters();
             if (_analysis_count == 1) {

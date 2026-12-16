@@ -147,7 +147,7 @@ void HypergeometricTemporalDataEvaluator::CompareClusterSet(CCluster& Running, C
 
     //auto& calibrationSC = gDataHub.getSizeCalibration_1();
     //auto& calibrationSC = gDataHub.getSizeCalibration_2();
-    auto& calibrationSC = gDataHub.getSizeCalibration_3();
+    //auto& calibrationSC = gDataHub.getSizeCalibration_3();
     //auto& calibrationSCC = const_cast<CSaTScanData&>(gDataHub).refSizeCalibrationAnalytic();
     double C = static_cast<double>(gDataHub.GetTotalCases());
 
@@ -176,10 +176,10 @@ void HypergeometricTemporalDataEvaluator::CompareClusterSet(CCluster& Running, C
                     T, S, Data.gtCases
                 );
                 //std::cout << "rawScore=" << -std::log(-Running.m_nRatio);
-                Running.m_nRatio = calibrationSC.score(qS,
+                /*Running.m_nRatio = calibrationSC.score(qS,
                     static_cast<double>(T) / C,
                     -std::log(-Running.m_nRatio)
-                );
+                );*/
                 //std::cout << " , calibrated=" << Running.m_nRatio << std::endl;;
 
                 /*
@@ -219,7 +219,7 @@ double HypergeometricTemporalDataEvaluator::ComputeMaximizingValue(AbstractTempo
 
     //auto& calibrationSC = const_cast<CSaTScanData&>(gDataHub).refSizeCalibration_1();
     //auto& calibrationSC = const_cast<CSaTScanData&>(gDataHub).refSizeCalibration_2();
-    auto& calibrationSC = const_cast<CSaTScanData&>(gDataHub).refSizeCalibration_3();
+    //auto& calibrationSC = const_cast<CSaTScanData&>(gDataHub).refSizeCalibration_3();
     //auto& calibrationSCC = gDataHub.getSizeCalibrationAnalytic();
     double C = static_cast<double>(gDataHub.GetTotalCases());
 
@@ -240,9 +240,9 @@ double HypergeometricTemporalDataEvaluator::ComputeMaximizingValue(AbstractTempo
             Data.gtMeasure = pMeasure[iWindowStart] - pMeasure[iWindowEnd];
             if ((gLikelihoodCalculator.*pRateCheck)(Data.gtCases, Data.gtMeasure)) {
                 T = _pt_counts[iWindowStart] - _pt_counts[iWindowEnd];
-                //maxValue = std::max(maxValue,
-                //    _look_up->getProbabilityFor(T, spatialcases, Data.gtCases)
-                //);
+                maxValue = std::max(maxValue,
+                    _look_up->getProbabilityFor(T, S, Data.gtCases)
+                );
 
                 /*
                 // rawScore is full test statistic
@@ -254,16 +254,16 @@ double HypergeometricTemporalDataEvaluator::ComputeMaximizingValue(AbstractTempo
 
 
                 // rawScore is full test statistic
-                rawScore = -std::log(-_look_up->getProbabilityFor_Checked(T, S, Data.gtCases));
+                //rawScore = -std::log(-_look_up->getProbabilityFor_Checked(T, S, Data.gtCases));
                 //if (calibrationSC.mode() == SizeConditionalCalibration_2::BUILD) {
                 //if (calibrationSC.mode() == SizeConditionalCalibration_1::BUILD) {
-                if (calibrationSC.mode() == SizeConditionalCalibration_3::BUILD) {
-                    calibrationSC.observe(qS, static_cast<double>(T) / C, rawScore);
-                    continue;
-                }
+                //if (calibrationSC.mode() == SizeConditionalCalibration_3::BUILD) {
+                //    calibrationSC.observe(qS, static_cast<double>(T) / C, rawScore);
+                //    continue;
+                //}
                 //assert(calibration.mode() == SizeConditionalCalibration_2::APPLY);
                 // obtain the penalized full test statistic
-                maxValue = std::max(maxValue, calibrationSC.score(qS, static_cast<double>(T) / C, rawScore));
+                //maxValue = std::max(maxValue, calibrationSC.score(qS, static_cast<double>(T) / C, rawScore));
                 
             }
         }
