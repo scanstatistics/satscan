@@ -728,7 +728,7 @@ ParametersPrint::SettingContainer_t& ParametersPrint::getMiscellaneousAnalysisPa
         }
         settings.push_back(std::make_pair("Prospective Analysis Frequency", buffer));
     }
-    if (_parameters.GetProbabilityModelType() == SPACETIMEPERMUTATION && _parameters.GetAnalysisType() == SPACETIMEPERMUTATION) {
+    if (_parameters.GetProbabilityModelType() == SPACETIMEPERMUTATION && _parameters.GetAnalysisType() == PROSPECTIVESPACETIME) {
         switch (_parameters.getStpLoglikelihoodType()) {
             case POISSON_APPROXIMATION: 
                 settings.emplace_back("Spacetime Permutation Loglikelihood", "Poisson Approximation"); break;
