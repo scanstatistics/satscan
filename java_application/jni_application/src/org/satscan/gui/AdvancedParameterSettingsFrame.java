@@ -615,7 +615,7 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
             case PURELYSPATIAL:
                 enableAdjustmentForTimeTrendOptionsGroup(false, false, false, false, false);
                 enableAdjustmentForSpatialOptionsGroup(false, false);
-                enableSpatialOptionsGroup(true, !bSpaceTimePermutation, false);
+                enableSpatialOptionsGroup(true, false, false);
                 enableWindowShapeGroup(true);
                 enableTemporalOptionsGroup(false, false, false);
                 enableClustersReportedOptions(true);
@@ -636,7 +636,7 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
             case SEASONALTEMPORAL:
                 enableAdjustmentForTimeTrendOptionsGroup(bPoisson, false, false, bPoisson, bPoisson);
                 enableAdjustmentForSpatialOptionsGroup(false, false);
-                enableSpatialOptionsGroup(false, !bSpaceTimePermutation, false);
+                enableSpatialOptionsGroup(false, false, false);
                 enableWindowShapeGroup(false);
                 enableTemporalOptionsGroup(true, false, true);
                 enableClustersReportedOptions(false);
@@ -660,7 +660,7 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
                     bBatched, bPoisson, bPoisson
                 );
                 enableAdjustmentForSpatialOptionsGroup(true, bPoisson && !Utils.selected(_temporalTrendAdjNonparametric));
-                enableSpatialOptionsGroup(true, !bSpaceTimePermutation, !(bSpaceTimePermutation || Utils.selected(_temporalTrendAdjNonparametric)));
+                enableSpatialOptionsGroup(true, false, !(bSpaceTimePermutation || Utils.selected(_temporalTrendAdjNonparametric)));
                 enableWindowShapeGroup(true);
                 enableTemporalOptionsGroup(true, !(bSpaceTimePermutation || bUniformTime), true);
                 enableClustersReportedOptions(true);
@@ -684,7 +684,10 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
                     bBatched, bPoisson, bPoisson
                 );
                 enableAdjustmentForSpatialOptionsGroup(true, bPoisson && !Utils.selected(_temporalTrendAdjNonparametric));
-                enableSpatialOptionsGroup(true, !bSpaceTimePermutation, !(bSpaceTimePermutation || Utils.selected(_temporalTrendAdjNonparametric)));
+                enableSpatialOptionsGroup(true, 
+                    bSpaceTimePermutation && Utils.selected(_hypergeometric),
+                    !(bSpaceTimePermutation || Utils.selected(_temporalTrendAdjNonparametric))
+                );
                 enableWindowShapeGroup(true);
                 enableTemporalOptionsGroup(true, !(bSpaceTimePermutation || bUniformTime), false);
                 enableClustersReportedOptions(true);
@@ -704,7 +707,7 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
             case PROSPECTIVEPURELYTEMPORAL:
                 enableAdjustmentForTimeTrendOptionsGroup(bPoisson, false, false, bPoisson, bPoisson);
                 enableAdjustmentForSpatialOptionsGroup(false, false);
-                enableSpatialOptionsGroup(false, !bSpaceTimePermutation, false);
+                enableSpatialOptionsGroup(false, false, false);
                 enableWindowShapeGroup(false);
                 enableTemporalOptionsGroup(true, false, false);
                 enableClustersReportedOptions(false);
@@ -724,7 +727,7 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
             case SPATIALVARTEMPTREND:
                 enableAdjustmentForTimeTrendOptionsGroup(false, false, false, false, false);
                 enableAdjustmentForSpatialOptionsGroup(false, false);
-                enableSpatialOptionsGroup(true, !bSpaceTimePermutation, false);
+                enableSpatialOptionsGroup(true, false, false);
                 enableTemporalOptionsGroup(false, false, false);
                 enableClustersReportedOptions(true);
                 enableCoordinatesCheckGroup(true);
@@ -776,6 +779,7 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
         _freqXTimesPer.setEnabled(enableProspectiveFreq && precisionOfTimes != Parameters.DatePrecisionType.GENERIC);
         _freqXTimesPerLbl.setEnabled(enableProspectiveFreq && precisionOfTimes != Parameters.DatePrecisionType.GENERIC);
         _prospective_frequency_timesper.setEnabled(enableProspectiveFreq && precisionOfTimes != Parameters.DatePrecisionType.GENERIC);
+        _timer_per_range.setEnabled(enableProspectiveFreq && precisionOfTimes != Parameters.DatePrecisionType.GENERIC);
         if (_freqSameTimeAgg.isEnabled() && _freqTimesPer.isSelected() && !_freqTimesPer.isEnabled())
             _freqSameTimeAgg.setSelected(true);
     }
@@ -1608,10 +1612,19 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
                 throw new AdvFeaturesExpection(String.format(AppConstants.FILENAME_ASCII_ERROR, _maxCirclePopulationFilenameTextField.getText()), FocusedTabSet.ANALYSIS, (Component) _maxCirclePopulationFilenameTextField);
             }
         }
-        if (_reportedSpatialOptionsGroup.isEnabled() && _restrictReportedClustersCheckBox.isSelected()) {
-            if (_maxReportedSpatialClusterSizeTextField.isEnabled() && Double.parseDouble(_maxSpatialClusterSizeTextField.getText()) < Double.parseDouble(_maxReportedSpatialClusterSizeTextField.getText())) {
-                throw new AdvFeaturesExpection("The maximum reported spatial cluster size, as percentage of population at risk,\ncan not be greater than the maximum specifed on Spatial Window tab.",
-                        FocusedTabSet.OUTPUT, (Component) _maxReportedSpatialClusterSizeTextField);
+        if (_reportedSpatialOptionsGroup.isEnabled() && Utils.selected(_restrictReportedClustersCheckBox)) {
+            if (_settings_window.getModelControlType() == Parameters.ProbabilityModelType.SPACETIMEPERMUTATION && Utils.selected(_hypergeometric)) {
+                // Hypergeometric fixes the maximum spatial cluster size at just under 100%.
+                if (Double.parseDouble(_maxSpatialClusterSizeTextField.getText()) > 99.9)
+                    throw new AdvFeaturesExpection(
+                        "The maximum reported spatial cluster size, as percentage of population at risk,\ncan not be greater than 99.9% with the hypergeometric model.",
+                        FocusedTabSet.OUTPUT, (Component) _maxReportedSpatialClusterSizeTextField
+                    );
+            } else if (Double.parseDouble(_maxSpatialClusterSizeTextField.getText()) < Double.parseDouble(_maxReportedSpatialClusterSizeTextField.getText())) {
+                throw new AdvFeaturesExpection(
+                    "The maximum reported spatial cluster size, as percentage of population at risk,\ncan not be greater than the maximum specifed on Spatial Window tab.",
+                    FocusedTabSet.OUTPUT, (Component) _maxReportedSpatialClusterSizeTextField
+                );
             }
             if (_reportedSpatialPopulationFileCheckBox.isSelected() && !FileAccess.ValidateFileAccess(_maxCirclePopulationFilenameTextField.getText(), false, false)) {
                 throw new AdvFeaturesExpection(
@@ -2445,29 +2458,35 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
     /**
      * enables or disables the spatial options group control
      */
-    private void enableSpatialOptionsGroup(boolean bEnable, boolean enablePopRisk, boolean bEnableIncludePurelyTemporal) {
+    private void enableSpatialOptionsGroup(boolean bEnable, boolean isHypergeometric, boolean bEnableIncludePurelyTemporal) {
         _spatialOptionsGroup.setEnabled(bEnable);
-        _maxSpatialClusterSizeTextField.setEnabled(bEnable && enablePopRisk);
-        _maxSpatialClusterSizeTextField.setVisible(enablePopRisk);
+        _maxSpatialClusterSizeTextField.setEnabled(bEnable && !isHypergeometric);
+        _maxSpatialClusterSizeTextField.setVisible(!isHypergeometric);
         _percentageOfPopulationLabel.setEnabled(bEnable);
-        if (enablePopRisk)
+        if (isHypergeometric) {
+            _percentageOfPopulationLabel.setText("99.9 percent of events during the study period");
+            _percentageOfPopFileLabel.setText("percent of events defined in the max circle size file (<= 50%)");
+        } else if (_settings_window.getModelControlType() == Parameters.ProbabilityModelType.SPACETIMEPERMUTATION) {
+            _percentageOfPopulationLabel.setText("percent of events during the study period (<= 50%, default = 50%)");
+            _percentageOfPopFileLabel.setText("percent of events defined in the max circle size file (<= 50%)");
+        } else {
             _percentageOfPopulationLabel.setText("percent of the population at risk (<= 50%, default = 50%)");
-        else
-            _percentageOfPopulationLabel.setText("Base criterion: Approaching but not 100% of the population at risk.");
+            _percentageOfPopFileLabel.setText("percent of the population defined in the max circle size file (<= 50%)");
+        }
         boolean bEnablePopulationFile = bEnable && _settings_window.getModelControlType() != Parameters.ProbabilityModelType.HOMOGENEOUSPOISSON;
         _spatialPopulationFileCheckBox.setEnabled(bEnablePopulationFile);
-        _maxSpatialPercentFileTextField.setEnabled(bEnablePopulationFile && _spatialPopulationFileCheckBox.isSelected());
-        _percentageOfPopFileLabel.setEnabled(bEnablePopulationFile);
-        _maxCirclePopulationFilenameTextField.setEnabled(bEnablePopulationFile);
-        _maxCirclePopFileBrowseButton.setEnabled(bEnablePopulationFile);
+        _maxSpatialPercentFileTextField.setEnabled(_spatialPopulationFileCheckBox.isEnabled());
+        _percentageOfPopFileLabel.setEnabled(_spatialPopulationFileCheckBox.isEnabled());
+        _maxCirclePopulationFilenameTextField.setEnabled(Utils.selected(_spatialPopulationFileCheckBox));
+        _maxCirclePopFileBrowseButton.setEnabled(Utils.selected(_spatialPopulationFileCheckBox));
 
         _spatialDistanceCheckBox.setEnabled(bEnable && !_specifiyNeighborsFileCheckBox.isSelected());
-        _maxSpatialRadiusTextField.setEnabled(Utils.selected(_spatialDistanceCheckBox));
-        _distancePrefixLabel.setEnabled(Utils.selected(_spatialDistanceCheckBox));
-        _maxRadiusLabel.setEnabled(Utils.selected(_spatialDistanceCheckBox));
+        _maxSpatialRadiusTextField.setEnabled(_spatialDistanceCheckBox.isEnabled());
+        _distancePrefixLabel.setEnabled(_spatialDistanceCheckBox.isEnabled());
+        _maxRadiusLabel.setEnabled(_spatialDistanceCheckBox.isEnabled());
 
         _inclPureTempClustCheckBox.setEnabled(bEnable && bEnableIncludePurelyTemporal);
-        enableReportedSpatialOptionsGroup(bEnable, enablePopRisk);
+        enableReportedSpatialOptionsGroup(bEnable);
     }
 
     /* Enables/disables the space-time permutation log-likelihood (Poisson approximation / hypergeometric) selection. */
@@ -2504,17 +2523,22 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
     /**
      * enables or disables the spatial options group control
      */
-    private void enableReportedSpatialOptionsGroup(boolean bEnable, boolean enablePopRisk) {
+    private void enableReportedSpatialOptionsGroup(boolean bEnable) {
         _reportedSpatialOptionsGroup.setEnabled(bEnable);
         _restrictReportedClustersCheckBox.setEnabled(bEnable);
 
-        _maxReportedSpatialClusterSizeTextField.setEnabled(Utils.selected(_restrictReportedClustersCheckBox) && enablePopRisk);
-        _maxReportedSpatialClusterSizeTextField.setVisible(enablePopRisk);
+        _maxReportedSpatialClusterSizeTextField.setEnabled(Utils.selected(_restrictReportedClustersCheckBox));
         _reportedPercentOfPopulationLabel.setEnabled(Utils.selected(_restrictReportedClustersCheckBox));
-        if (enablePopRisk)
+        if (_settings_window.getModelControlType() == Parameters.ProbabilityModelType.SPACETIMEPERMUTATION) {
+            if (Utils.selected(_hypergeometric))
+                _reportedPercentOfPopulationLabel.setText("percent of events during the study period (<= 99.9%, default = 50%)");
+            else
+                _reportedPercentOfPopulationLabel.setText("percent of events during the study period (<= 50%, default = 50%)");
+            _reportedPercentageOfPopFileLabel.setText("percent of events defined in the max circle size file (<= 50%)");
+        } else {
             _reportedPercentOfPopulationLabel.setText("percent of the population at risk (<= 50%, default = 50%)");
-        else
-            _reportedPercentOfPopulationLabel.setText("Base criterion: Approaching but not 100% of the population at risk.");
+            _reportedPercentageOfPopFileLabel.setText("percent of the population defined in the max circle size file (<= 50%)");
+        }
         boolean bEnablePopulationFile = bEnable && _settings_window.getModelControlType() != Parameters.ProbabilityModelType.HOMOGENEOUSPOISSON;
         _reportedSpatialPopulationFileCheckBox.setEnabled(bEnablePopulationFile && Utils.selected(_restrictReportedClustersCheckBox));
         _maxReportedSpatialPercentFileTextField.setEnabled(Utils.selected(_reportedSpatialPopulationFileCheckBox) && Utils.selected(_restrictReportedClustersCheckBox));
@@ -4301,7 +4325,10 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
             _spatialPopulationFileCheckBox.setMargin(new java.awt.Insets(0, 0, 0, 0));
             _spatialPopulationFileCheckBox.addItemListener(new java.awt.event.ItemListener() {
                 public void itemStateChanged(java.awt.event.ItemEvent e) {
-                    enableSpatialOptionsGroup(_spatialOptionsGroup.isEnabled(), _maxSpatialClusterSizeTextField.isEnabled(), _inclPureTempClustCheckBox.isEnabled());
+                    enableSpatialOptionsGroup(_spatialOptionsGroup.isEnabled(),
+                        _settings_window.getModelControlType() == Parameters.ProbabilityModelType.SPACETIMEPERMUTATION && Utils.selected(_hypergeometric),
+                        _inclPureTempClustCheckBox.isEnabled()
+                    );
                     enableSetDefaultsButton();
                 }
             });
@@ -4350,7 +4377,10 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
             _spatialDistanceCheckBox.setMargin(new java.awt.Insets(0, 0, 0, 0));
             _spatialDistanceCheckBox.addItemListener(new java.awt.event.ItemListener() {
                 public void itemStateChanged(java.awt.event.ItemEvent e) {
-                    enableSpatialOptionsGroup(_spatialOptionsGroup.isEnabled(), _maxSpatialClusterSizeTextField.isEnabled(), _inclPureTempClustCheckBox.isEnabled());
+                    enableSpatialOptionsGroup(_spatialOptionsGroup.isEnabled(),
+                        _settings_window.getModelControlType() == Parameters.ProbabilityModelType.SPACETIMEPERMUTATION && Utils.selected(_hypergeometric),
+                        _inclPureTempClustCheckBox.isEnabled()
+                    );
                     enableSetDefaultsButton();
                 }
             });
@@ -4712,7 +4742,7 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
             _restrictTemporalRangeCheckBox.setMargin(new java.awt.Insets(0, 0, 0, 0));
             _restrictTemporalRangeCheckBox.addItemListener(new java.awt.event.ItemListener() {
                 public void itemStateChanged(java.awt.event.ItemEvent e) {
-                    enableReportedSpatialOptionsGroup(_spatialOptionsGroup.isEnabled(), _maxSpatialClusterSizeTextField.isEnabled());
+                    enableReportedSpatialOptionsGroup(_spatialOptionsGroup.isEnabled());
                     enableDatesByTimePrecisionUnits();
                     enableTemporalOptionsGroup(_maxTemporalOptionsGroup.isEnabled(), _includePureSpacClustCheckBox.isEnabled(), _restrictTemporalRangeCheckBox.isEnabled());
                     enableSetDefaultsButton();
@@ -5768,7 +5798,7 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
             _restrictReportedClustersCheckBox.setMargin(new java.awt.Insets(0, 0, 0, 0));
             _restrictReportedClustersCheckBox.addItemListener(new java.awt.event.ItemListener() {
                 public void itemStateChanged(java.awt.event.ItemEvent e) {
-                    enableReportedSpatialOptionsGroup(_spatialOptionsGroup.isEnabled(), _maxSpatialClusterSizeTextField.isEnabled());
+                    enableReportedSpatialOptionsGroup(_spatialOptionsGroup.isEnabled());
                     enableSetDefaultsButton();
                 }
             });
@@ -5800,7 +5830,7 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
             _reportedSpatialPopulationFileCheckBox.setMargin(new java.awt.Insets(0, 0, 0, 0));
             _reportedSpatialPopulationFileCheckBox.addItemListener(new java.awt.event.ItemListener() {
                 public void itemStateChanged(java.awt.event.ItemEvent e) {
-                    enableReportedSpatialOptionsGroup(_spatialOptionsGroup.isEnabled(), _maxSpatialClusterSizeTextField.isEnabled());
+                    enableReportedSpatialOptionsGroup(_spatialOptionsGroup.isEnabled());
                     enableSetDefaultsButton();
                 }
             });
@@ -5832,7 +5862,7 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
             _reportedSpatialDistanceCheckBox.setMargin(new java.awt.Insets(0, 0, 0, 0));
             _reportedSpatialDistanceCheckBox.addItemListener(new java.awt.event.ItemListener() {
                 public void itemStateChanged(java.awt.event.ItemEvent e) {
-                    enableReportedSpatialOptionsGroup(_spatialOptionsGroup.isEnabled(), _maxSpatialClusterSizeTextField.isEnabled());
+                    enableReportedSpatialOptionsGroup(_spatialOptionsGroup.isEnabled());
                     enableSetDefaultsButton();
                 }
             });
@@ -6747,6 +6777,12 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
             _buttonGroupSTP.add(_poission_approximation);
             _poission_approximation.setSelected(true);
             _poission_approximation.setText("Poisson Approximation");
+            _poission_approximation.addItemListener(new java.awt.event.ItemListener() {
+                public void itemStateChanged(java.awt.event.ItemEvent e) {
+                    enableSetDefaultsButton();
+                    enableSettingsForAnalysisModelCombination();
+                }
+            });
             gridBagConstraints = new java.awt.GridBagConstraints();
             gridBagConstraints.gridx = 0;
             gridBagConstraints.gridy = 0;
@@ -6756,6 +6792,12 @@ public class AdvancedParameterSettingsFrame extends javax.swing.JInternalFrame {
 
             _buttonGroupSTP.add(_hypergeometric);
             _hypergeometric.setText("Hypergeometric");
+            _hypergeometric.addItemListener(new java.awt.event.ItemListener() {
+                public void itemStateChanged(java.awt.event.ItemEvent e) {
+                    enableSetDefaultsButton();
+                    enableSettingsForAnalysisModelCombination();
+                }
+            });
             gridBagConstraints = new java.awt.GridBagConstraints();
             gridBagConstraints.gridx = 0;
             gridBagConstraints.gridy = 1;

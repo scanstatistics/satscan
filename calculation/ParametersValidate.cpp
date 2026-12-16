@@ -316,11 +316,11 @@ bool ParametersValidate::ValidateMiscellaneousAnalysisParameters(BasePrint& prin
         switch (gParameters.getStpLoglikelihoodType()) {
             case POISSON_APPROXIMATION: break;
             case HYPERGEOMETRIC_DISTRIBUTION: 
-                if (gParameters.getNumFileSets() > 1 || gParameters.getAdjustForWeeklyTrends()) {
+                if (gParameters.GetAnalysisType() == SPACETIME || gParameters.getNumFileSets() > 1 || gParameters.getAdjustForWeeklyTrends()) {
                     bValid = false;
                     printDirection.Printf(
                         "%s:\nThe space-time permutation using the hypergeometric distribution is not supported for:\n"
-                        "- multiple data sets\n- adjusting for weekly trends\n", BasePrint::P_PARAMERROR, MSG_INVALID_PARAM
+                        "- retrospective analyses\n- multiple data sets\n- adjusting for weekly trends\n", BasePrint::P_PARAMERROR, MSG_INVALID_PARAM
                     );
                 }
                 break;
@@ -1944,10 +1944,10 @@ bool ParametersValidate::ValidateSpatialParameters(BasePrint & PrintDirection) c
         PrintDirection.Printf("%s:\nWhen specifying geographical neighbors through the non-Eucledian neighbors file, "
                               "the maximum reported spatial cluster size can not be defined as a fixed distance.", BasePrint::P_PARAMERROR, MSG_INVALID_PARAM);
       }
-      // For STP we force the max spatial size, as percentage of the population at risk, to be just short of 100%.
-      if (gParameters.GetProbabilityModelType() == SPACETIMEPERMUTATION) {
+      // For hypergeometric STP we force the max spatial size, as percentage of the population at risk, to be just short of 100%.
+      if (gParameters.isHypergeometric()) {
           const_cast<CParameters&>(gParameters).SetMaxSpatialSizeForType(PERCENTOFPOPULATION, std::nextafter(100.0, -1.0), false);
-          const_cast<CParameters&>(gParameters).SetMaxSpatialSizeForType(PERCENTOFPOPULATION, std::nextafter(100.0, -1.0), true);
+          //const_cast<CParameters&>(gParameters).SetMaxSpatialSizeForType(PERCENTOFPOPULATION, std::nextafter(100.0, -1.0), true);
       }
       //validate maximum as pecentage of population at risk
       double dPercentPopValue = gParameters.GetMaxSpatialSizeForType(PERCENTOFPOPULATION, false);
@@ -1973,10 +1973,14 @@ bool ParametersValidate::ValidateSpatialParameters(BasePrint & PrintDirection) c
       //validate maximum as pecentage of population at risk -- reported
       if (!(gParameters.GetAnalysisType() == PROSPECTIVESPACETIME && gParameters.GetAdjustForEarlierAnalyses()) && gParameters.GetRestrictMaxSpatialSizeForType(PERCENTOFPOPULATION, true)) {
           double dRptPercentPopValue = gParameters.GetMaxSpatialSizeForType(PERCENTOFPOPULATION, true);
-          if (dRptPercentPopValue <= 0.0 || dRptPercentPopValue > dPercentPopValue) {
+          double maxPop = gParameters.isHypergeometric() ? 99.9 : dPercentPopValue;
+          if (dRptPercentPopValue <= 0.0 || dRptPercentPopValue > maxPop) {
             bValid = false;
-            PrintDirection.Printf("%s:\nThe maximum reported spatial cluster size, defined as percentage of population at risk, is invalid. "
-                                  "The specified value is %2g. Must be greater than zero and <= %2g.\n", BasePrint::P_PARAMERROR, MSG_INVALID_PARAM, dRptPercentPopValue, dPercentPopValue);
+            PrintDirection.Printf(
+                "%s:\nThe maximum reported spatial cluster size, defined as percentage of population at risk, is invalid. "
+                "The specified value is %2g, but must be greater than zero and <= %2g.\n", 
+                BasePrint::P_PARAMERROR, MSG_INVALID_PARAM, dRptPercentPopValue, maxPop
+            );
           }
       }
       //validate maximum as pecentage of population defined in max circle file -- reported

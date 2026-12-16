@@ -728,13 +728,17 @@ ParametersPrint::SettingContainer_t& ParametersPrint::getMiscellaneousAnalysisPa
         }
         settings.push_back(std::make_pair("Prospective Analysis Frequency", buffer));
     }
-    if (_parameters.GetProbabilityModelType() == SPACETIMEPERMUTATION) {
+    if (_parameters.GetProbabilityModelType() == SPACETIMEPERMUTATION && _parameters.GetAnalysisType() == SPACETIMEPERMUTATION) {
         switch (_parameters.getStpLoglikelihoodType()) {
-            case POISSON_APPROXIMATION: buffer = "Poisson Approximation"; break;
-            case HYPERGEOMETRIC_DISTRIBUTION: buffer = "Hypergeometric"; break;
+            case POISSON_APPROXIMATION: 
+                settings.emplace_back("Spacetime Permutation Loglikelihood", "Poisson Approximation"); break;
+            case HYPERGEOMETRIC_DISTRIBUTION: 
+                settings.emplace_back("Spacetime Permutation Loglikelihood", "Hypergeometric");
+                if (_parameters.getMemoizedHypergeometric()) // not typical for SaTScan
+                    settings.emplace_back("Hypergeometric Strategy", "Memoized");
+                break;
             default: throw prg_error("Unknown stp log-likelihood type (%d).", __func__, _parameters.getStpLoglikelihoodType());
         }
-        settings.emplace_back("Spacetime Permutation Loglikelihood", buffer);
     }
     return settings;
 }
@@ -1053,23 +1057,29 @@ ParametersPrint::SettingContainer_t& ParametersPrint::getSpatialOutputParameters
         settings.push_back(std::make_pair("Restrict Reporting to Smaller Clusters", (_parameters.GetRestrictingMaximumReportedGeoClusterSize() ? "Yes" : "No")));
         if (_parameters.GetRestrictingMaximumReportedGeoClusterSize()) {
             if (!(_parameters.GetAnalysisType() == PROSPECTIVESPACETIME && _parameters.GetAdjustForEarlierAnalyses())) {
-                if (_parameters.GetProbabilityModelType() == SPACETIMEPERMUTATION)
-                    settings.push_back(std::make_pair("Reported Clusters", "Only clusters smaller < 100% of population at risk"));
-                else
-                    settings.push_back(std::make_pair("Reported Clusters", 
-                        printString(buffer, "Only clusters smaller than %g percent of population at risk reported.", 
-                                _parameters.GetMaxSpatialSizeForType(PERCENTOFPOPULATION, true))
-                        )
-                    );
+                if (_parameters.GetProbabilityModelType() == SPACETIMEPERMUTATION) {
+                    settings.push_back(std::make_pair("Reported Clusters",
+                        printString(buffer, "Only clusters smaller than %g percent of events during the study period", 
+                            _parameters.GetMaxSpatialSizeForType(PERCENTOFPOPULATION, true))
+                    ));
+                } else {
+                    settings.push_back(std::make_pair("Reported Clusters",
+                        printString(buffer, "Only clusters smaller than %g percent of population at risk reported.",
+                            _parameters.GetMaxSpatialSizeForType(PERCENTOFPOPULATION, true))
+                    ));
+                }
             }
             if (_parameters.GetRestrictMaxSpatialSizeForType(PERCENTOFMAXCIRCLEFILE, true)) {
-                printString(buffer, "Only clusters smaller than %g percent of population defined in max circle file reported.", _parameters.GetMaxSpatialSizeForType(PERCENTOFMAXCIRCLEFILE, true));
-                settings.push_back(std::make_pair("Reported Clusters", buffer));
+                settings.push_back(std::make_pair("Reported Clusters", printString(buffer, 
+                    "Only clusters smaller than %g percent of population defined in max circle file reported.",
+                    _parameters.GetMaxSpatialSizeForType(PERCENTOFMAXCIRCLEFILE, true))
+                ));
             }
             if (_parameters.GetRestrictMaxSpatialSizeForType(MAXDISTANCE, true)) {
-                printString(buffer, "Only clusters smaller than %g%s reported.",
-                    _parameters.GetMaxSpatialSizeForType(MAXDISTANCE, true), (_parameters.GetCoordinatesType() == CARTESIAN ? " Cartesian units" : " km"));
-                settings.push_back(std::make_pair("Reported Clusters", buffer));
+                settings.push_back(std::make_pair("Reported Clusters", printString(buffer, 
+                    "Only clusters smaller than %g%s reported.",
+                    _parameters.GetMaxSpatialSizeForType(MAXDISTANCE, true), (_parameters.GetCoordinatesType() == CARTESIAN ? " Cartesian units" : " km"))
+                ));
             }
         }
     } catch (prg_exception& x) {
@@ -1496,9 +1506,14 @@ ParametersPrint::SettingContainer_t& ParametersPrint::getSpatialWindowParameters
         settings.clear();
         if (_parameters.GetIsPurelyTemporalAnalysis()) return settings;
         if (!(_parameters.GetAnalysisType() == PROSPECTIVESPACETIME && _parameters.GetAdjustForEarlierAnalyses())) {
-            if (_parameters.GetProbabilityModelType() == SPACETIMEPERMUTATION)
-                settings.push_back(std::make_pair("Maximum Spatial Cluster Size", "< 100% of population at risk"));
-            else {
+            if (_parameters.GetProbabilityModelType() == SPACETIMEPERMUTATION) {
+                if (_parameters.isHypergeometric())
+                    settings.push_back(std::make_pair("Maximum Spatial Cluster Size", "99.9 percent of events during the study period"));
+                else
+                    settings.push_back(std::make_pair("Maximum Spatial Cluster Size",
+                        printString(buffer, "%g percent of events during the study period", _parameters.GetMaxSpatialSizeForType(PERCENTOFPOPULATION, false)))
+                    );
+            } else {
                 settings.push_back(std::make_pair("Maximum Spatial Cluster Size", 
                     printString(buffer, "%g percent of population at risk", _parameters.GetMaxSpatialSizeForType(PERCENTOFPOPULATION, false)))
                 );

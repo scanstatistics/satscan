@@ -57,7 +57,7 @@ class CParameters {
             LineListFieldMapContainer_t _ll_fields_map;
 
         public:
-            InputSource() : _skip(0), _first_row_headers(false) {}
+            InputSource() : _source_type(CSV), _skip(0), _first_row_headers(false) {}
 
             InputSource(SourceType type, FieldMapContainer_t map):
                 _source_type(type), _fields_map(map), 

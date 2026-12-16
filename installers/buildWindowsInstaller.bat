@@ -27,7 +27,7 @@ set satscaninstaller=%fileshare%\satscan\installers\v.%satscanversion%.x\install
 set javajdkx64=%fileshare%\satscan\installers\install.applications\java\jdk-25.0.5.1+2_windows_x64
 set runtimeoutputx64=%fileshare%\satscan\build.area\satscan\installers\java\jre_x64
 
-set innosetup="C:\Program Files (x86)\Inno Setup 6\iscc.exe"
+set innosetup="C:\Program Files\Inno Setup 7\iscc.exe"
 set innoiss=%fileshare%\satscan\build.area\satscan\installers\inno-setup\satscan.iss
                          
 set signtool=%fileshare%\imsadmin\ims.codesign\AzureSignTool-x64.exe
