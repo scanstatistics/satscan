@@ -1,8 +1,8 @@
 #!/bin/bash
 
 ############ Script Defines #######################################################################
-version="10.3"
-versionf="10_3"
+version="10.4"
+versionf="10_4"
 build="/prj/satscan/build.area"
 installer_version="/prj/satscan/installers/v.${version}.x"
 binaries="/prj/satscan/build.area/binaries/linux"
@@ -34,14 +34,14 @@ zip $installer_version/satscan.${version}_windows.zip sample_data/*
 
 # Build batch binaries archive for Linux. This is an alternative download option that is command-line only (no GUI/Java).
 rm -f $installer_version/satscan.${version}_linux.tar.gz
-cd $build/binaries/linux
+cd $build/satscan/build/binaries/linux
 tar -cf $installer_version/satscan.${version}_linux.tar satscan*
 cd $build/satscan/installers
 tar -rf $installer_version/satscan.${version}_linux.tar documents/*
 tar -rf $installer_version/satscan.${version}_linux.tar sample_data/*
 gzip -f $installer_version/satscan.${version}_linux.tar
 
-# Build the linux rpm -- still a work in progress.
+# Build the linux rpm.
 $build/satscan/installers/jpackageInstallerLinux.sh $version $installer_version
 
 ############ Java Application Update Archive ######################################################
@@ -65,14 +65,18 @@ zip $installer_version/update_data_windows.zip -j $build/satscan/java_applicatio
 cd $build/satscan/java_application/jni_application/dist
 zip $installer_version/update_data_windows.zip -r lib
 cd $build/satscan/installers/java
-zip $installer_version/update_data_windows.zip -r jre_x64
+ln -s jre_x64 jre
+zip $installer_version/update_data_windows.zip -r jre
+rm jre
+# We can delete the generated Windows Java runtime now.
+rm -rf $build/satscan/installers/java/jre
 cd $build/satscan/installers
 zip $installer_version/update_data_windows.zip -r sample_data
 
 # Linux update archive
 rm -f $installer_version/update_data_linux.zip
 
-zip $installer_version/update_data_linux.zip -j $build/binaries/linux/*
+zip $installer_version/update_data_linux.zip -j $build/satscan/build/binaries/linux/*
 zip $installer_version/update_data_linux.zip -j $build/satscan/installers/documents/*
 zip $installer_version/update_data_linux.zip -j $build/satscan/java_application/jni_application/dist/SaTScan.jar
 cd $build/satscan/java_application/jni_application/dist
