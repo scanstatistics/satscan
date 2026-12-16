@@ -76,7 +76,7 @@ zip $installer_version/update_data_windows.zip -r sample_data
 # Linux update archive
 rm -f $installer_version/update_data_linux.zip
 
-zip $installer_version/update_data_linux.zip -j $build/binaries/linux/*
+zip $installer_version/update_data_linux.zip -j $build/satscan/build/binaries/linux/*
 zip $installer_version/update_data_linux.zip -j $build/satscan/installers/documents/*
 zip $installer_version/update_data_linux.zip -j $build/satscan/java_application/jni_application/dist/SaTScan.jar
 cd $build/satscan/java_application/jni_application/dist
